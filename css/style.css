@@ -1,11 +1,15 @@
 :root {
-    color-scheme: light;
-    --paper: #f5f4ef;
-    --surface: #fffefa;
-    --ink: #1b2825;
-    --muted: #52625d;
-    --accent: #205c4c;
-    --line: #d9ddd3;
+    color-scheme: dark;
+    --paper: #151923;
+    --surface: #1b202c;
+    --raised: #212838;
+    --hover: #293142;
+    --ink: #f2f4f8;
+    --muted: #b2bdcb;
+    --accent: #f0a476;
+    --line: #343e50;
+    --control-line: #646e81;
+    --shadow: #080b1470;
     font-family: "DM Sans", system-ui, sans-serif;
     color: var(--ink);
     background: var(--paper);
@@ -20,14 +24,23 @@ button, select { cursor: pointer; }
 [hidden] { display: none !important; }
 
 .wrap { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
-.masthead { border-bottom: 1px solid var(--line); background: var(--surface); }
-.header-inner { min-height: 70px; display: flex; align-items: center; gap: 38px; }
+.masthead { padding-block: 14px 0; }
+.header-inner {
+    min-height: 62px;
+    display: flex;
+    align-items: center;
+    gap: 34px;
+    padding: 8px 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
 .brand { display: inline-flex; gap: 10px; align-items: center; color: var(--ink); font-size: 1.15rem; font-weight: 700; text-decoration: none; }
-.brand-mark { display: grid; place-items: center; background: var(--accent); color: white; width: 36px; height: 36px; border-radius: 8px; }
+.brand-mark { display: grid; place-items: center; background: var(--raised); color: var(--accent); border: 1px solid var(--line); width: 36px; height: 36px; border-radius: 8px; }
 .brand-mark svg { width: 21px; height: 21px; }
 nav { display: flex; gap: 24px; }
-nav a { color: var(--ink); text-decoration: none; font-size: .92rem; font-weight: 600; }
-nav a:hover { text-decoration: underline; }
+nav a { color: var(--muted); text-decoration: none; font-size: .92rem; font-weight: 600; }
+nav a:hover { color: var(--ink); text-decoration: underline; }
 .clock { margin-left: auto; color: var(--muted); font-size: .86rem; white-space: nowrap; }
 
 .location-picker { padding-block: 24px; border-bottom: 1px solid var(--line); }
@@ -37,7 +50,7 @@ nav a:hover { text-decoration: underline; }
 .search-fields {
     display: flex;
     min-height: 48px;
-    border: 1px solid #aeb8ae;
+    border: 1px solid var(--control-line);
     border-radius: 8px;
     background: var(--surface);
 }
@@ -59,7 +72,7 @@ nav a:hover { text-decoration: underline; }
     border: 1px solid var(--line);
     border-radius: 8px;
     background: var(--surface);
-    box-shadow: 0 10px 22px #1b282518;
+    box-shadow: 0 10px 22px var(--shadow);
     max-height: 285px;
     overflow-y: auto;
 }
@@ -76,7 +89,7 @@ nav a:hover { text-decoration: underline; }
     font: inherit;
 }
 #search-results a:hover, #region-links a:hover,
-#search-results a:focus-visible, #region-links a:focus-visible { background: #edf2eb; outline-offset: -2px; }
+#search-results a:focus-visible, #region-links a:focus-visible { background: var(--hover); outline-offset: -2px; }
 #search-results a span, #region-links a span { color: var(--muted); font-size: .84rem; }
 .browse-regions { position: relative; }
 .browse-regions summary {
@@ -125,8 +138,8 @@ nav a:hover { text-decoration: underline; }
 #location-note { color: var(--muted); font-size: .8rem; }
 
 .page-title { display: flex; justify-content: space-between; align-items: end; gap: 16px; padding-block: 30px 22px; }
-.page-date { color: var(--muted); font-size: .875rem; font-weight: 600; margin-bottom: 5px; }
-h1 { font: 400 clamp(2.2rem, 5vw, 3.6rem)/1.04 "Instrument Serif", Georgia, serif; overflow-wrap: anywhere; }
+.page-date { color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .06em; margin-bottom: 8px; text-transform: uppercase; }
+h1 { font-size: clamp(2rem, 4.8vw, 3.4rem); line-height: 1.08; font-weight: 700; letter-spacing: -.045em; overflow-wrap: anywhere; }
 #weather-updated { background: transparent; color: var(--accent); border: 0; padding: 7px 0; font-size: .875rem; white-space: nowrap; }
 #weather-updated:hover { text-decoration: underline; }
 #weather-updated:disabled { cursor: wait; }
@@ -134,7 +147,7 @@ h1 { font: 400 clamp(2.2rem, 5vw, 3.6rem)/1.04 "Instrument Serif", Georgia, seri
 .dashboard { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .panel { min-width: 0; padding: 22px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
 .panel h2 { font-size: 1.1rem; line-height: 1.25; }
-.hero { background: #eaf0e8; border-color: #d2ddd0; align-self: stretch; }
+.hero { background: var(--raised); align-self: stretch; }
 .hero-reading { display: flex; gap: 12px; justify-content: space-between; align-items: center; min-height: 204px; }
 .temperature { font-size: clamp(3.5rem, 8vw, 6.4rem); line-height: 1.05; letter-spacing: -.075em; font-weight: 600; font-variant-numeric: tabular-nums; }
 .condition { margin-top: 6px; font-size: 1.2rem; font-weight: 700; }
@@ -151,7 +164,7 @@ h1 { font: 400 clamp(2.2rem, 5vw, 3.6rem)/1.04 "Instrument Serif", Georgia, seri
 .hourly, .weekly { grid-column: 1 / -1; }
 .hourly-scroll { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(86px, 1fr); overflow-x: auto; margin-top: 14px; padding-bottom: 3px; }
 .hour-card { display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 104px; padding: 8px; border-right: 1px solid var(--line); }
-.hour-card:first-child { background: #edf2eb; border-radius: 6px; border-right: 0; }
+.hour-card:first-child { background: var(--hover); border-radius: 6px; border-right: 0; }
 .hour-card:last-child { border-right: 0; }
 .hour-time { color: var(--muted); font-size: .875rem; }
 .hour-temp { font-size: 1.15rem; }
@@ -162,7 +175,7 @@ h1 { font: 400 clamp(2.2rem, 5vw, 3.6rem)/1.04 "Instrument Serif", Georgia, seri
 .week-day, .week-temp { font-weight: 700; }
 .week-date, .week-condition { color: var(--muted); }
 .week-temp { text-align: right; white-space: nowrap; }
-.footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-block: 24px; color: var(--muted); font-size: .875rem; }
+.footer { margin-top: 22px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-block: 24px; color: var(--muted); font-size: .875rem; }
 
 @media (max-width: 710px) {
     .wrap { width: calc(100% - 28px); }

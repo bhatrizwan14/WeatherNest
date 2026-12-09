@@ -105,12 +105,12 @@ function renderAQI(aqi) {
         return;
     }
     const categories = [
-        [50, "Good", "#176344"],
-        [100, "Moderate", "#765300"],
-        [150, "Unhealthy for Sensitive Groups", "#8b4100"],
-        [200, "Unhealthy", "#a02e24"],
-        [300, "Very Unhealthy", "#6f358c"],
-        [Infinity, "Hazardous", "#861e37"]
+        [50, "Good", "#8bd4ac"],
+        [100, "Moderate", "#f4cf7e"],
+        [150, "Unhealthy for Sensitive Groups", "#ffb48e"],
+        [200, "Unhealthy", "#ffaca4"],
+        [300, "Very Unhealthy", "#e2b3f2"],
+        [Infinity, "Hazardous", "#ff97ad"]
     ];
     const [, label, color] = categories.find(([limit]) => aqi <= limit);
     const status = document.createElement("span");
