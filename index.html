@@ -7,21 +7,21 @@
     <meta name="description" content="Check current weather, hourly and seven-day forecasts, and air quality for cities and towns across India.">
     <meta name="theme-color" content="#f5f4ef">
     <link rel="canonical" href="https://weathernest.me/">
-    <link rel="icon" href="assets/favicon/favicon.ico">
-    <link rel="apple-touch-icon" href="assets/favicon/apple-touch-icon.png">
-    <link rel="manifest" href="assets/favicon/site.webmanifest">
+    <link rel="icon" href="/assets/favicon/favicon.ico">
+    <link rel="apple-touch-icon" href="/assets/favicon/apple-touch-icon.png">
+    <link rel="manifest" href="/assets/favicon/site.webmanifest">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="/css/style.css">
     <script defer src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
-    <script defer src="js/locations.js"></script>
-    <script defer src="js/script.js"></script>
+    <script defer src="/js/locations.js"></script>
+    <script defer src="/js/script.js"></script>
 </head>
 <body>
     <header class="masthead">
         <div class="wrap header-inner">
-            <a class="brand" href="./">
+            <a class="brand" href="/">
                 <span class="brand-mark"><i data-lucide="cloud-sun" aria-hidden="true"></i></span>
                 WeatherNest
             </a>
@@ -37,25 +37,29 @@
         <section class="location-picker" aria-label="Choose a weather location">
             <div class="location-fields">
                 <form id="city-search" role="search">
-                    <label for="city-query">Search Indian cities and towns</label>
+                    <label for="city-query">Find a forecast</label>
                     <div class="search-fields">
-                        <input id="city-query" type="search" minlength="2" placeholder="e.g. Mumbai or Leh" required>
-                        <button type="submit">Search</button>
+                        <button type="submit" aria-label="Search">
+                            <i data-lucide="search" aria-hidden="true"></i>
+                        </button>
+                        <input id="city-query" type="search" placeholder="Search city, state or territory"
+                            autocomplete="off" aria-controls="search-results">
                     </div>
+                    <p id="search-status" role="status"></p>
+                    <ul id="search-results" aria-label="Matching locations" hidden></ul>
                 </form>
-                <div>
-                    <label for="region-picker">State or union territory</label>
-                    <select id="region-picker"><option value="">Choose a starting city</option></select>
-                </div>
+                <details id="browse-regions" class="browse-regions">
+                    <summary>Browse states and territories</summary>
+                    <ul id="region-links"></ul>
+                </details>
             </div>
-            <p id="search-status" role="status"></p>
-            <ul id="search-results" aria-label="Matching locations" hidden></ul>
             <p id="weather-status" role="status"></p>
         </section>
         <div class="page-title" id="today">
             <div>
                 <p class="page-date" id="local-date"></p>
-                <h1 id="current-location">Srinagar, Jammu and Kashmir</h1>
+                <h1 id="current-location">Srinagar</h1>
+                <p class="location-region" id="current-region">Jammu and Kashmir</p>
             </div>
             <button id="weather-updated" type="button" aria-label="Refresh weather">Refresh weather</button>
         </div>

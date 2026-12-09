@@ -31,23 +31,78 @@ nav a:hover { text-decoration: underline; }
 .clock { margin-left: auto; color: var(--muted); font-size: .86rem; white-space: nowrap; }
 
 .location-picker { padding-block: 24px; border-bottom: 1px solid var(--line); }
-.location-fields { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 20px; }
+.location-fields { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: end; }
+#city-search { position: relative; }
 .location-fields label { display: block; margin-bottom: 7px; font-weight: 700; font-size: .875rem; }
-.search-fields { display: flex; gap: 8px; }
-.location-fields input, .location-fields select, .search-fields button, #search-results button {
-    min-height: 44px;
-    padding: 8px 12px;
+.search-fields {
+    display: flex;
+    min-height: 48px;
     border: 1px solid #aeb8ae;
-    border-radius: 6px;
+    border-radius: 8px;
     background: var(--surface);
-    color: var(--ink);
 }
-.location-fields input, .location-fields select { width: 100%; min-width: 0; }
-.search-fields button { padding-inline: 18px; border-color: var(--accent); background: var(--accent); color: white; font-weight: 700; }
-.search-fields button:hover { background: #17483b; }
-#search-results { display: grid; gap: 6px; list-style: none; padding: 3px; margin: 10px 0 0; max-height: 240px; overflow: auto; }
-#search-results button { width: 100%; text-align: left; }
-#search-results button:hover { background: #edf2eb; }
+.search-fields:focus-within { border-color: var(--accent); }
+.search-fields input, .search-fields button {
+    font: inherit;
+    color: var(--ink);
+    background: transparent;
+    border: 0;
+}
+.search-fields input { width: 100%; min-width: 0; padding: 9px 12px 9px 0; }
+.search-fields input:focus-visible { outline-offset: -3px; border-radius: 6px; }
+.search-fields button { display: grid; place-items: center; min-width: 46px; border-radius: 6px; }
+.search-fields button svg { width: 19px; height: 19px; }
+#search-results, #region-links {
+    list-style: none;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    box-shadow: 0 10px 22px #1b282518;
+    max-height: 285px;
+    overflow-y: auto;
+}
+#search-results { position: absolute; inset: 100% 0 auto; margin: 5px 0 0; z-index: 3; }
+#search-results a, #region-links a {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 7px 10px;
+    min-height: 44px;
+    border-radius: 4px;
+    color: var(--ink);
+    text-decoration: none;
+    font: inherit;
+}
+#search-results a:hover, #region-links a:hover,
+#search-results a:focus-visible, #region-links a:focus-visible { background: #edf2eb; outline-offset: -2px; }
+#search-results a span, #region-links a span { color: var(--muted); font-size: .84rem; }
+.browse-regions { position: relative; }
+.browse-regions summary {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    width: fit-content;
+    min-height: 48px;
+    padding: 8px 3px;
+    color: var(--accent);
+    font-weight: 700;
+    font-size: .875rem;
+    cursor: pointer;
+}
+.browse-regions summary::-webkit-details-marker { display: none; }
+.browse-regions summary::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border: solid currentColor;
+    border-width: 0 1px 1px 0;
+    transform: rotate(45deg);
+    margin-bottom: 3px;
+}
+.browse-regions[open] summary::after { transform: rotate(225deg); margin-bottom: 0; }
+#region-links { position: absolute; z-index: 2; top: 100%; right: 0; width: min(300px, 85vw); margin: 4px 0 0; }
+.location-region { margin-top: 5px; font-size: 1rem; color: var(--muted); }
 #search-status:not(:empty), #weather-status:not(:empty) { margin-top: 10px; color: var(--muted); font-size: .9rem; }
 
 .page-title { display: flex; justify-content: space-between; align-items: end; gap: 16px; padding-block: 30px 22px; }
@@ -95,7 +150,9 @@ h1 { font: 400 clamp(2.2rem, 5vw, 3.6rem)/1.04 "Instrument Serif", Georgia, seri
     .header-inner { min-height: 60px; gap: 12px; flex-wrap: wrap; padding-block: 10px; }
     nav { gap: 14px; order: 2; width: 100%; }
     .location-fields, .dashboard { grid-template-columns: minmax(0, 1fr); }
-    .location-fields { gap: 12px; }
+    .location-fields { gap: 5px; }
+    .browse-regions summary { min-height: 44px; }
+    #region-links { position: static; width: 100%; }
     .page-title { flex-direction: column; align-items: start; gap: 2px; padding-block: 22px 14px; }
     .panel { padding: 16px; }
     .hero-reading { min-height: 142px; }

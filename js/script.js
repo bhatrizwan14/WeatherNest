@@ -14,7 +14,7 @@ const forecastHour = new Intl.DateTimeFormat("en-IN", {
 const forecastWeekday = new Intl.DateTimeFormat("en-IN", { timeZone: "UTC", weekday: "short" });
 const forecastDay = new Intl.DateTimeFormat("en-IN", { timeZone: "UTC", day: "numeric", month: "short" });
 
-const regionPicker = document.getElementById("region-picker");
+const regionLinks = document.getElementById("region-links");
 const citySearch = document.getElementById("city-search");
 const cityQuery = document.getElementById("city-query");
 const searchStatus = document.getElementById("search-status");
@@ -26,6 +26,7 @@ const defaultLocation = indiaLocations.find(location => location.name === "Srina
 let activeLocation = defaultLocation;
 let weatherRequest;
 let searchRequest;
+let searchTimer;
 
 const weatherConditions = new Map([
     [0, ["Clear", "sun"]],
@@ -238,7 +239,8 @@ async function refreshWeather(location) {
 
 function selectLocation(location) {
     activeLocation = location;
-    setText("current-location", locationLabel(location));
+    setText("current-location", location.name);
+    setText("current-region", location.region || location.district || "India");
     for (const id of ["temperature", "humidity", "wind", "precipitation", "sunrise", "sunset"]) {
         setText(id, "—");
     }
@@ -251,70 +253,225 @@ function selectLocation(location) {
     refreshWeather(location);
 }
 
-function clearSearch() {
-    searchRequest?.abort();
-    searchStatus.textContent = "";
-    searchResults.replaceChildren();
-    searchResults.hidden = true;
+function plainSpelling(value) {
+    return value.normalize("NFD").replace(/(\p{Script=Latin})\p{M}+/gu, "$1");
 }
 
-async function findCities(event) {
-    event.preventDefault();
-    clearSearch();
-    const name = cityQuery.value.trim();
-    if (name.length < 2) {
-        searchStatus.textContent = "Enter at least two characters.";
-        return;
+function searchKey(value) {
+    return plainSpelling(value).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+
+function slug(value) {
+    return encodeURIComponent(searchKey(value).replaceAll(" ", "-"));
+}
+
+const aliases = {
+    "Delhi": ["NCT", "NCR"],
+    "Jammu and Kashmir": ["JK", "J&K", "Jammu Kashmir"],
+    "Uttar Pradesh": ["UP"],
+    "Madhya Pradesh": ["MP"],
+    "Himachal Pradesh": ["HP"],
+    "Andhra Pradesh": ["AP"],
+    "Andaman and Nicobar Islands": ["ANI", "Port Blair"],
+    "Puducherry": ["Pondicherry"],
+    "Karnataka": ["Bangalore"],
+    "Maharashtra": ["Bombay"],
+    "West Bengal": ["WB", "Calcutta"],
+    "Tamil Nadu": ["TN", "Madras"]
+};
+
+const regions = new Map(indiaLocations.map(location => [slug(location.region), location]));
+
+function displayRegion(value) {
+    const key = searchKey(value);
+    return indiaLocations.find(location =>
+        [location.region, ...(aliases[location.region] ?? [])].some(name => searchKey(name) === key)
+    )?.region ?? plainSpelling(value);
+}
+
+function forecastURL(location) {
+    if (regions.get(slug(location.region)) === location) {
+        return "/weather/" + slug(location.region) + "/";
     }
+    const query = new URLSearchParams({
+        name: location.name, region: location.region, district: location.district,
+        lat: location.latitude.toFixed(5), lon: location.longitude.toFixed(5)
+    });
+    return "/weather/" + (slug(location.name) || "place") + "/?" + query;
+}
+
+function locationFromURL() {
+    if (window.location.pathname === "/") return defaultLocation;
+    const route = /^\/weather\/([^/]+)\/?$/.exec(window.location.pathname);
+    if (!route) return null;
+
+    const query = new URLSearchParams(window.location.search);
+    if (!query.has("lat")) return regions.get(route[1]) ?? null;
+
+    const name = query.get("name")?.trim().slice(0, 100);
+    const latitude = Number(query.get("lat"));
+    const longitude = Number(query.get("lon"));
+    if (!name || slug(name) !== route[1] || !query.get("lat") || !query.get("lon")
+        || !Number.isFinite(latitude) || latitude < -90 || latitude > 90
+        || !Number.isFinite(longitude) || longitude < -180 || longitude > 180) return null;
+
+    return {
+        name, latitude, longitude,
+        region: query.get("region")?.trim().slice(0, 100) ?? "",
+        district: query.get("district")?.trim().slice(0, 100) ?? ""
+    };
+}
+
+function labelForResult(title, detail, location) {
+    const link = document.createElement("a");
+    link.href = forecastURL(location);
+    const name = document.createElement("strong");
+    name.textContent = title;
+    link.append(name);
+    if (detail) {
+        const subtitle = document.createElement("span");
+        subtitle.textContent = detail;
+        link.append(subtitle);
+    }
+    const item = document.createElement("li");
+    item.append(link);
+    return item;
+}
+
+function localMatches(query) {
+    return indiaLocations.flatMap(location => {
+        const { name, region } = location;
+        const city = searchKey(name);
+        const area = searchKey(region);
+        const matches = [];
+        if (area.startsWith(query) || (aliases[region] ?? []).some(alias => searchKey(alias) === query)) {
+            matches.push({ title: region, detail: name === region ? "" : "Forecast for " + name, location,
+                rank: area === query ? 0 : 2 });
+        }
+        if (city !== area && (city.startsWith(query) || city.split(" ").some(word => word.startsWith(query)))) {
+            matches.push({ title: name, detail: region, location, rank: city === query ? 0 : 3 });
+        }
+        return matches;
+    }).sort((a, b) => a.rank - b.rank).slice(0, 8);
+}
+
+function renderMatches(matches, message) {
+    searchResults.replaceChildren(...matches.map(({ title, detail, location }) =>
+        labelForResult(title, detail, location)));
+    searchResults.hidden = matches.length === 0;
+    searchStatus.textContent = message;
+}
+
+function stopSearch() {
+    clearTimeout(searchTimer);
+    searchRequest?.abort();
+}
+
+async function findCities(name, local) {
     const controller = new AbortController();
     searchRequest = controller;
-    searchStatus.textContent = "Searching…";
     try {
         const data = await getJSON("https://geocoding-api.open-meteo.com/v1/search", {
             name, countryCode: "IN", count: 10, language: "en"
         }, controller.signal);
-        if (controller.signal.aborted) return;
-        const matches = (data.results ?? []).filter(result => result.country_code === "IN"
-            && Number.isFinite(result.latitude) && Number.isFinite(result.longitude));
-        for (const { name, admin2, admin1, latitude, longitude } of matches) {
-            const location = { name, district: admin2, region: admin1, latitude, longitude };
-            const item = document.createElement("li");
-            const button = document.createElement("button");
-            button.type = "button";
-            button.textContent = locationLabel(location);
-            button.addEventListener("click", () => {
-                cityQuery.value = name;
-                regionPicker.value = "";
-                clearSearch();
-                cityQuery.focus();
-                selectLocation(location);
-            });
-            item.append(button);
-            searchResults.append(item);
+        if (controller.signal.aborted || searchResults.contains(document.activeElement)) return;
+        const matches = [...local];
+        for (const result of data.results ?? []) {
+            if (result.country_code !== "IN" || !result.name || !Number.isFinite(result.latitude)
+                || !Number.isFinite(result.longitude)) continue;
+            const location = {
+                name: plainSpelling(result.name), region: displayRegion(result.admin1 ?? ""),
+                district: plainSpelling(result.admin2 ?? ""),
+                latitude: result.latitude, longitude: result.longitude
+            };
+            const duplicate = matches.some(match => searchKey(match.location.name) === searchKey(location.name)
+                && searchKey(match.location.region) === searchKey(location.region)
+                && Math.abs(match.location.latitude - location.latitude) < 0.12
+                && Math.abs(match.location.longitude - location.longitude) < 0.12);
+            if (!duplicate) {
+                const detail = [...new Set([location.district, location.region].filter(value => value && value !== location.name))];
+                matches.push({ title: location.name, detail: detail.join(", ") || "India", location });
+            }
         }
-        searchResults.hidden = matches.length === 0;
-        searchStatus.textContent = matches.length
-            ? `${matches.length} matching ${matches.length === 1 ? "location" : "locations"}.`
-            : "No matching locations in India. Try another spelling or a nearby city.";
+        renderMatches(matches.slice(0, 10), matches.length ? "" : "No matching places in India.");
     } catch {
-        if (!controller.signal.aborted) searchStatus.textContent = "City search is unavailable. Try again.";
+        if (!controller.signal.aborted) {
+            searchStatus.textContent = local.length ? "More places are temporarily unavailable." : "City search is temporarily unavailable.";
+        }
     }
 }
 
+function suggest() {
+    stopSearch();
+    const name = cityQuery.value.trim();
+    const query = searchKey(name);
+    if (query.length < 2) {
+        renderMatches([], "");
+        return;
+    }
+    const matches = localMatches(query);
+    const remote = query.length >= 3;
+    renderMatches(matches, !matches.length && remote ? "Searching…" : "");
+    if (remote) searchTimer = setTimeout(() => findCities(name, matches), 230);
+}
+
+for (const location of indiaLocations) {
+    regionLinks.append(labelForResult(location.region, location.name === location.region ? "" : location.name, location));
+}
+
+cityQuery.addEventListener("input", suggest);
+cityQuery.addEventListener("focus", () => {
+    if (cityQuery.value && searchResults.hidden) suggest();
+});
+citySearch.addEventListener("submit", event => {
+    event.preventDefault();
+    const first = searchResults.querySelector("a");
+    if (first) window.location.assign(first.href);
+    else {
+        cityQuery.focus();
+        suggest();
+    }
+});
+citySearch.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        stopSearch();
+        renderMatches([], "");
+        cityQuery.focus();
+    }
+    if (event.key === "ArrowDown" && event.target === cityQuery && !searchResults.hidden) {
+        event.preventDefault();
+        searchResults.querySelector("a")?.focus();
+    }
+});
+citySearch.addEventListener("focusout", event => {
+    if (event.relatedTarget && !citySearch.contains(event.relatedTarget)) {
+        stopSearch();
+        renderMatches([], "");
+    }
+});
+
+document.addEventListener("click", event => {
+    if (!citySearch.contains(event.target)) {
+        stopSearch();
+        renderMatches([], "");
+    }
+});
+
 updateTime();
 setInterval(updateTime, 1000);
-indiaLocations.forEach((location, index) => {
-    regionPicker.add(new Option(`${location.region} — ${location.name}`, index));
-});
-regionPicker.value = indiaLocations.indexOf(defaultLocation);
-regionPicker.addEventListener("change", () => {
-    if (regionPicker.value === "") return;
-    cityQuery.value = "";
-    clearSearch();
-    selectLocation(indiaLocations[Number(regionPicker.value)]);
-});
-citySearch.addEventListener("submit", findCities);
-cityQuery.addEventListener("input", clearSearch);
 refreshButton.addEventListener("click", () => refreshWeather(activeLocation));
-selectLocation(defaultLocation);
+const requestedLocation = locationFromURL();
+if (requestedLocation) {
+    if (window.location.pathname !== "/") {
+        document.title = locationLabel(requestedLocation) + " Weather | WeatherNest";
+        document.querySelector('link[rel="canonical"]').href =
+            new URL(forecastURL(requestedLocation), "https://weathernest.me").href;
+    }
+    selectLocation(requestedLocation);
+} else {
+    setText("current-location", "Forecast location unavailable");
+    setText("current-region", "Search for a place or browse by region.");
+    document.querySelector(".dashboard").hidden = true;
+    refreshButton.hidden = true;
+}
 window.lucide?.createIcons();

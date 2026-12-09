@@ -3,3 +3,8 @@
   to = "https://weathernest.me/:splat"
   status = 301
   force = true
+
+[[redirects]]
+  from = "/weather/*"
+  to = "/index.html"
+  status = 200
