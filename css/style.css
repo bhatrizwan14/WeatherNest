@@ -42,6 +42,7 @@ nav a:hover { text-decoration: underline; }
     background: var(--surface);
 }
 .search-fields:focus-within { border-color: var(--accent); }
+.search-fields:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -1px; }
 .search-fields input, .search-fields button {
     font: inherit;
     color: var(--ink);
@@ -49,7 +50,7 @@ nav a:hover { text-decoration: underline; }
     border: 0;
 }
 .search-fields input { width: 100%; min-width: 0; padding: 9px 12px 9px 0; }
-.search-fields input:focus-visible { outline-offset: -3px; border-radius: 6px; }
+.search-fields input:focus-visible { outline: none; }
 .search-fields button { display: grid; place-items: center; min-width: 46px; border-radius: 6px; }
 .search-fields button svg { width: 19px; height: 19px; }
 #search-results, #region-links {
