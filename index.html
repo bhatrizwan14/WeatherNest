@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     
-    <title>WeatherNest</title>
+    <title>WeatherNest | India Weather Forecast</title>
+    <meta name="description" content="Check current weather, hourly and seven-day forecasts, and air quality for cities and towns across India.">
+    <link rel="canonical" href="https://weathernest.me/">
     <link rel="icon" type="image/x-icon" href="assets/favicon/favicon.ico">
     <link rel="apple-touch-icon" href="assets/favicon/apple-touch-icon.png">
     <link rel="manifest" href="assets/favicon/site.webmanifest">
@@ -27,57 +29,80 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
     <p class="tagline">Live Weather • AQI • Hourly • Weekly</p>
 
     <div class="location-info">
-    <p>📍 Srinagar, J&K</p>
-    <p id="live-time">🕒 Loading...</p>
-    <p id="weather-updated" title="Refresh Weather">
-    ↻ Updated: --
-</p>
-</div>
+        <p id="current-location">📍 Srinagar, Jammu and Kashmir</p>
+        <p id="live-time">🕒 Loading…</p>
+        <button id="weather-updated" type="button" aria-label="Refresh weather">Refresh weather</button>
+    </div>
 </header>
 
-    <main>
+<main>
+    <section class="location-picker" aria-label="Choose a weather location">
+        <div class="location-fields">
+            <div>
+                <label for="region-picker">State or union territory</label>
+                <select id="region-picker">
+                    <option value="">Choose a starting city</option>
+                </select>
+            </div>
+            <form id="city-search">
+                <label for="city-query">Search Indian cities and towns</label>
+                <div class="search-fields">
+                    <input id="city-query" type="search" minlength="2" required>
+                    <button type="submit">Search</button>
+                </div>
+            </form>
+        </div>
+        <p id="search-status" role="status"></p>
+        <ul id="search-results" aria-label="Matching locations" hidden></ul>
+        <p id="weather-status" role="status"></p>
+    </section>
+
 <div class="top-section">
 
     <section class="hero">
 
         <div class="weather-icon" id="main-weather-icon">
-    <i data-lucide="sun"></i>
+
 </div>
 
-        <h2 id="temperature" class="temperature">26°C</h2>
+        <h2 id="temperature" class="temperature">—</h2>
 
-        <p id="condition" class="condition">Mostly Sunny</p>
+        <p id="condition" class="condition">Loading weather…</p>
 
         <p id="feels-like" class="feels-like">
-    Feels like 28°C
+    Feels like —
     </p>
 
-    <p id="aqi">AQI -- • Loading...</p>
+    <p id="aqi">US AQI —</p>
 
     </section>
 
     <section class="stats">
 
         <div class="stat-card">
-            <h3 id="humidity">68%</h3>
+            <h3 id="humidity">—</h3>
             <p>Humidity</p>
         </div>
 
         <div class="stat-card">
-            <h3 id="wind">8 km/h</h3>
+            <h3 id="wind">—</h3>
             <p>Wind</p>
         </div>
 
        <div class="stat-card">
-             <h3 id="precipitation">0%</h3>
-             <p>Precipitation</p>
+             <h3 id="precipitation">—</h3>
+             <p>Precipitation chance</p>
         </div>
 
         <div class="stat-card">
-            <h3 id="sunrise">5:29 AM</h3>
+            <h3 id="sunrise">—</h3>
             <p>Sunrise</p>
         </div>
 
+        <div class="stat-card">
+            <h3 id="sunset">—</h3>
+            <p>Sunset</p>
+        </div>
     </section>
 
 </div>
@@ -90,9 +115,8 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
     <span class="swipe-hint">Swipe →</span>
 </div>
 
-<div class="hourly-scroll" id="hourly-forecast">
-    
-</div>
+<div class="hourly-scroll" id="hourly-forecast" tabindex="0" aria-label="Hourly forecast cards"></div>
+</section>
 
 <hr class="divider">
 
@@ -103,11 +127,13 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
     <span class="swipe-hint">Swipe →</span>
 </div>
 
-    <div class="weekly-scroll" id="weekly-forecast">
+    <div class="weekly-scroll" id="weekly-forecast" tabindex="0" aria-label="Seven-day forecast cards">
 
     </div>
 
 </section>
+
+</main>
 
 <footer class="footer">
 
@@ -124,14 +150,14 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
 
         <a href="https://www.instagram.com/rizwan_bhat17"
            target="_blank"
-           title="Instagram">
+           title="Instagram" aria-label="Instagram" rel="noopener noreferrer">
 
             <i class="fa-brands fa-instagram"></i>
         </a>
 
         <a href="https://t.me/Rizwan_bhat"
            target="_blank"
-           title="Telegram">
+           title="Telegram" aria-label="Telegram" rel="noopener noreferrer">
 
             <i class="fa-brands fa-telegram"></i>
 
@@ -147,8 +173,9 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
 
 </footer>
 
-</main>
+</div>
 
+<script src="js/locations.js"></script>
 <script src="js/script.js"></script>
 
 </body>

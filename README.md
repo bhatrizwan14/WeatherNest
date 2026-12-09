@@ -8,7 +8,7 @@ A modern weather forecasting web application built using HTML, CSS, and JavaScri
 
 **Visit WeatherNest here:**
 
-https://weathernest-forecast.netlify.app
+https://weathernest.me
 
 ---
 
@@ -20,12 +20,15 @@ WeatherNest is a clean and responsive weather forecasting web application that p
 
 ## ✨ Features
 
+- A starting city for every Indian state and union territory
+- Search for Indian cities and towns using Open-Meteo
+
 - 🌡️ Live temperature
 - 🌤️ Current weather condition
 - 💨 Wind speed
 - 💧 Humidity
 - ☔ Rain probability
-- 🌅 Sunrise time
+- 🌅 Sunrise and sunset times
 - 🌍 Air Quality Index (AQI)
 - 🕒 Hourly Forecast
 - 📅 7-Day Forecast
@@ -56,8 +59,10 @@ WeatherNest
 ├── css/
 │   └── style.css
 ├── js/
+│   ├── locations.js
 │   └── script.js
-└── index.html
+├── index.html
+└── netlify.toml
 ```
 
 ---

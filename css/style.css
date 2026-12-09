@@ -38,9 +38,6 @@ body{
     rgba(255,255,255,.05)
 );
 
-border: 1px solid rgba(255,255,255,.12);
-
-    
     border:1px solid rgba(255,255,255,.10);
 
     box-shadow:
@@ -119,27 +116,6 @@ border: 1px solid rgba(255,255,255,.12);
 
 }
 
-.stat-card{
-    background:rgba(255,255,255,.08);
-    border:1px solid rgba(255,255,255,.12);
-    border-radius:20px;
-    padding:25px;
-    text-align:center;
-    background: linear-gradient(
-    180deg,
-    rgba(255,255,255,.10),
-    rgba(255,255,255,.06)
-);
-
-border:1px solid rgba(255,255,255,.10);
-    transition:.3s;
-}
-
-.stat-card:hover{
-    transform:translateY(-6px);
-    background:rgba(255,255,255,.12);
-}
-
 .stat-card h3{
     font-size:1.8rem;
     margin-bottom:20px;
@@ -190,14 +166,11 @@ border:1px solid rgba(255,255,255,.10);
     justify-content:space-evenly;
     align-items:center;
 
-    background:rgba(255,255,255,0.10);
     background: linear-gradient(
     180deg,
     rgba(255,255,255,.10),
     rgba(255,255,255,.06)
 );
-
-border:1px solid rgba(255,255,255,.10);
 
     border:1px solid rgba(255,255,255,0.08);
     border-radius:22px;
@@ -267,9 +240,6 @@ border:1px solid rgba(255,255,255,.10);
 }
 
 .stat-card{
-    background:rgba(255,255,255,.08);
-    border:1px solid rgba(255,255,255,.12);
-
     background: linear-gradient(
     180deg,
     rgba(255,255,255,.10),
@@ -294,6 +264,11 @@ border:1px solid rgba(255,255,255,.10);
 }
 #weather-updated{
     margin-top:4px;
+    padding:6px 0;
+    border:0;
+    background:transparent;
+    color:inherit;
+    font-family:inherit;
     font-size:.85rem;
     opacity:.8;
     cursor:pointer;
@@ -345,15 +320,11 @@ border:1px solid rgba(255,255,255,.10);
 
     align-items:center;
 
-    background:rgba(255,255,255,.10);
-
     background: linear-gradient(
     180deg,
     rgba(255,255,255,.10),
     rgba(255,255,255,.06)
 );
-
-border:1px solid rgba(255,255,255,.10);
 
     border:1px solid rgba(255,255,255,.08);
 
@@ -533,4 +504,133 @@ border:1px solid rgba(255,255,255,.10);
     color:rgba(255,255,255,.65);
     margin-top:6px;
     font-weight:500;
+}
+.location-picker {
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 20px;
+    padding: 18px;
+}
+
+.location-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.location-picker label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: .9rem;
+    font-weight: 600;
+}
+
+.search-fields {
+    display: flex;
+    gap: 8px;
+}
+
+.location-picker input,
+.location-picker select,
+.location-picker button {
+    background: #152b3e;
+    border: 1px solid #74869e;
+    border-radius: 10px;
+    color: inherit;
+    font: inherit;
+    min-height: 44px;
+    min-width: 0;
+    padding: 8px 12px;
+}
+
+.location-picker input,
+.location-picker select {
+    width: 100%;
+}
+
+.location-picker button {
+    cursor: pointer;
+}
+
+.search-fields button {
+    background: #553c82;
+    border-color: #ac91db;
+}
+
+.location-picker button:hover {
+    background: #3b4167;
+}
+
+.location-picker :focus-visible,
+#weather-updated:focus-visible,
+.hourly-scroll:focus-visible,
+.weekly-scroll:focus-visible {
+    outline: 2px solid #a8e9ff;
+    outline-offset: 3px;
+}
+
+#weather-updated:disabled {
+    cursor: wait;
+}
+
+#search-results {
+    display: grid;
+    gap: 6px;
+    list-style: none;
+    max-height: 240px;
+    margin-top: 10px;
+    overflow: auto;
+    padding: 4px;
+}
+
+#search-results[hidden] {
+    display: none;
+}
+
+#search-results button {
+    text-align: left;
+    width: 100%;
+}
+
+#search-status:not(:empty),
+#weather-status:not(:empty) {
+    margin-top: 10px;
+    font-size: .9rem;
+}
+
+.stat-card:last-child {
+    grid-column: 1 / -1;
+}
+
+.week-condition {
+    text-align: center;
+    overflow-wrap: anywhere;
+    max-width: 10ch;
+    line-height: 1.15;
+}
+
+@media (max-width: 768px) {
+    .location-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 400px) {
+    body {
+        padding: 12px;
+    }
+
+    .stat-card {
+        padding: 16px 8px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app *, .app *::before, .app *::after {
+        transition: none;
+    }
+
+    .stat-card:hover, .hour-card:hover, .week-card:hover, .footer-center a:hover {
+        transform: none;
+    }
 }
