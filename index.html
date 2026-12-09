@@ -3,180 +3,98 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    
     <title>WeatherNest | India Weather Forecast</title>
     <meta name="description" content="Check current weather, hourly and seven-day forecasts, and air quality for cities and towns across India.">
+    <meta name="theme-color" content="#f5f4ef">
     <link rel="canonical" href="https://weathernest.me/">
-    <link rel="icon" type="image/x-icon" href="assets/favicon/favicon.ico">
+    <link rel="icon" href="assets/favicon/favicon.ico">
     <link rel="apple-touch-icon" href="assets/favicon/apple-touch-icon.png">
     <link rel="manifest" href="assets/favicon/site.webmanifest">
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <link rel="stylesheet"
-href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet">
-
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <script defer src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script defer src="js/locations.js"></script>
+    <script defer src="js/script.js"></script>
 </head>
 <body>
-
-    <div class="app">
-    <header class="header">
-
-    <h1>WeatherNest</h1>
-    <p class="tagline">Live Weather • AQI • Hourly • Weekly</p>
-
-    <div class="location-info">
-        <p id="current-location">📍 Srinagar, Jammu and Kashmir</p>
-        <p id="live-time">🕒 Loading…</p>
-        <button id="weather-updated" type="button" aria-label="Refresh weather">Refresh weather</button>
-    </div>
-</header>
-
-<main>
-    <section class="location-picker" aria-label="Choose a weather location">
-        <div class="location-fields">
-            <div>
-                <label for="region-picker">State or union territory</label>
-                <select id="region-picker">
-                    <option value="">Choose a starting city</option>
-                </select>
-            </div>
-            <form id="city-search">
-                <label for="city-query">Search Indian cities and towns</label>
-                <div class="search-fields">
-                    <input id="city-query" type="search" minlength="2" required>
-                    <button type="submit">Search</button>
+    <header class="masthead">
+        <div class="wrap header-inner">
+            <a class="brand" href="./">
+                <span class="brand-mark"><i data-lucide="cloud-sun" aria-hidden="true"></i></span>
+                WeatherNest
+            </a>
+            <nav aria-label="Forecast sections">
+                <a href="#today">Today</a>
+                <a href="#hourly">Hourly</a>
+                <a href="#weekly">7-day</a>
+            </nav>
+            <p class="clock" id="live-time">IST</p>
+        </div>
+    </header>
+    <main class="wrap">
+        <section class="location-picker" aria-label="Choose a weather location">
+            <div class="location-fields">
+                <form id="city-search" role="search">
+                    <label for="city-query">Search Indian cities and towns</label>
+                    <div class="search-fields">
+                        <input id="city-query" type="search" minlength="2" placeholder="e.g. Mumbai or Leh" required>
+                        <button type="submit">Search</button>
+                    </div>
+                </form>
+                <div>
+                    <label for="region-picker">State or union territory</label>
+                    <select id="region-picker"><option value="">Choose a starting city</option></select>
                 </div>
-            </form>
+            </div>
+            <p id="search-status" role="status"></p>
+            <ul id="search-results" aria-label="Matching locations" hidden></ul>
+            <p id="weather-status" role="status"></p>
+        </section>
+        <div class="page-title" id="today">
+            <div>
+                <p class="page-date" id="local-date"></p>
+                <h1 id="current-location">Srinagar, Jammu and Kashmir</h1>
+            </div>
+            <button id="weather-updated" type="button" aria-label="Refresh weather">Refresh weather</button>
         </div>
-        <p id="search-status" role="status"></p>
-        <ul id="search-results" aria-label="Matching locations" hidden></ul>
-        <p id="weather-status" role="status"></p>
-    </section>
-
-<div class="top-section">
-
-    <section class="hero">
-
-        <div class="weather-icon" id="main-weather-icon">
-
-</div>
-
-        <h2 id="temperature" class="temperature">—</h2>
-
-        <p id="condition" class="condition">Loading weather…</p>
-
-        <p id="feels-like" class="feels-like">
-    Feels like —
-    </p>
-
-    <p id="aqi">US AQI —</p>
-
-    </section>
-
-    <section class="stats">
-
-        <div class="stat-card">
-            <h3 id="humidity">—</h3>
-            <p>Humidity</p>
+        <div class="dashboard">
+            <section class="hero panel" aria-labelledby="current-title">
+                <h2 id="current-title">Current weather</h2>
+                <div class="hero-reading">
+                    <div>
+                        <p id="temperature" class="temperature">—</p>
+                        <p id="condition" class="condition">Loading weather…</p>
+                        <p id="feels-like" class="muted">Feels like —</p>
+                    </div>
+                    <div class="weather-icon" id="main-weather-icon"></div>
+                </div>
+            </section>
+            <section class="details panel" aria-labelledby="details-title">
+                <h2 id="details-title">Conditions</h2>
+                <dl class="stats">
+                    <div><dt>Humidity</dt><dd id="humidity">—</dd></div>
+                    <div><dt>Wind</dt><dd id="wind">—</dd></div>
+                    <div><dt>Precipitation chance</dt><dd id="precipitation">—</dd></div>
+                    <div><dt>Sunrise</dt><dd id="sunrise">—</dd></div>
+                    <div><dt>Sunset</dt><dd id="sunset">—</dd></div>
+                </dl>
+                <p id="aqi">US AQI —</p>
+            </section>
+            <section class="hourly panel" id="hourly">
+                <h2>Hourly forecast</h2>
+                <div class="hourly-scroll" id="hourly-forecast" tabindex="0" aria-label="Hourly forecast cards"></div>
+            </section>
+            <section class="weekly panel" id="weekly">
+                <h2>7-day forecast</h2>
+                <div class="weekly-scroll" id="weekly-forecast" aria-label="Seven-day forecast cards"></div>
+            </section>
         </div>
-
-        <div class="stat-card">
-            <h3 id="wind">—</h3>
-            <p>Wind</p>
-        </div>
-
-       <div class="stat-card">
-             <h3 id="precipitation">—</h3>
-             <p>Precipitation chance</p>
-        </div>
-
-        <div class="stat-card">
-            <h3 id="sunrise">—</h3>
-            <p>Sunrise</p>
-        </div>
-
-        <div class="stat-card">
-            <h3 id="sunset">—</h3>
-            <p>Sunset</p>
-        </div>
-    </section>
-
-</div>
-
-<hr class="divider">
-
-<section class="hourly">
-<div class="section-title">
-    <h2>Hourly Forecast</h2>
-    <span class="swipe-hint">Swipe →</span>
-</div>
-
-<div class="hourly-scroll" id="hourly-forecast" tabindex="0" aria-label="Hourly forecast cards"></div>
-</section>
-
-<hr class="divider">
-
-  <section class="weekly">
-
-    <div class="section-title">
-    <h2>7-Day Forecast</h2>
-    <span class="swipe-hint">Swipe →</span>
-</div>
-
-    <div class="weekly-scroll" id="weekly-forecast" tabindex="0" aria-label="Seven-day forecast cards">
-
-    </div>
-
-</section>
-
-</main>
-
-<footer class="footer">
-
-    <div class="footer-left">
-
-        <p class="developer">
-            Designed & Developed by
-            <strong>Rizwan Bhat</strong>
-        </p>
-
-    </div>
-
-    <div class="footer-center">
-
-        <a href="https://www.instagram.com/rizwan_bhat17"
-           target="_blank"
-           title="Instagram" aria-label="Instagram" rel="noopener noreferrer">
-
-            <i class="fa-brands fa-instagram"></i>
-        </a>
-
-        <a href="https://t.me/Rizwan_bhat"
-           target="_blank"
-           title="Telegram" aria-label="Telegram" rel="noopener noreferrer">
-
-            <i class="fa-brands fa-telegram"></i>
-
-        </a>
-
-    </div>
-
-    <div class="footer-right">
-
-        © 2026 WeatherNest
-
-    </div>
-
-</footer>
-
-</div>
-
-<script src="js/locations.js"></script>
-<script src="js/script.js"></script>
-
+    </main>
+    <footer class="wrap footer">
+        <p>Weather data from <a href="https://open-meteo.com/">Open-Meteo</a></p>
+        <p>By Rizwan Bhat · <a href="https://www.instagram.com/rizwan_bhat17">Instagram</a> · <a href="https://t.me/Rizwan_bhat">Telegram</a></p>
+    </footer>
 </body>
 </html>

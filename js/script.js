@@ -2,6 +2,9 @@ const indiaTimeZone = "Asia/Kolkata";
 const indiaClock = new Intl.DateTimeFormat("en-IN", {
     timeZone: indiaTimeZone, hour: "numeric", minute: "2-digit", hour12: true
 });
+const indiaDate = new Intl.DateTimeFormat("en-IN", {
+    timeZone: indiaTimeZone, weekday: "long", day: "numeric", month: "long"
+});
 const forecastClock = new Intl.DateTimeFormat("en-IN", {
     timeZone: "UTC", hour: "numeric", minute: "2-digit", hour12: true
 });
@@ -56,7 +59,9 @@ const weatherConditions = new Map([
 ]);
 
 function updateTime() {
-    setText("live-time", "🕒 " + indiaClock.format(new Date()));
+    const now = new Date();
+    setText("live-time", indiaClock.format(now) + " IST");
+    setText("local-date", indiaDate.format(now));
 }
 
 function setText(id, value) {
@@ -97,12 +102,12 @@ function renderAQI(aqi) {
         return;
     }
     const categories = [
-        [50, "Good", "#22c55e"],
-        [100, "Moderate", "#eab308"],
-        [150, "Unhealthy for Sensitive Groups", "#f97316"],
-        [200, "Unhealthy", "#ef4444"],
-        [300, "Very Unhealthy", "#d8b4fe"],
-        [Infinity, "Hazardous", "#fca5a5"]
+        [50, "Good", "#176344"],
+        [100, "Moderate", "#765300"],
+        [150, "Unhealthy for Sensitive Groups", "#8b4100"],
+        [200, "Unhealthy", "#a02e24"],
+        [300, "Very Unhealthy", "#6f358c"],
+        [Infinity, "Hazardous", "#861e37"]
     ];
     const [, label, color] = categories.find(([limit]) => aqi <= limit);
     const status = document.createElement("span");
@@ -233,7 +238,7 @@ async function refreshWeather(location) {
 
 function selectLocation(location) {
     activeLocation = location;
-    setText("current-location", "📍 " + locationLabel(location));
+    setText("current-location", locationLabel(location));
     for (const id of ["temperature", "humidity", "wind", "precipitation", "sunrise", "sunset"]) {
         setText(id, "—");
     }
@@ -312,3 +317,4 @@ citySearch.addEventListener("submit", findCities);
 cityQuery.addEventListener("input", clearSearch);
 refreshButton.addEventListener("click", () => refreshWeather(activeLocation));
 selectLocation(defaultLocation);
+window.lucide?.createIcons();
