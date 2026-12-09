@@ -1,0 +1,5 @@
+[[redirects]]
+  from = "https://weathernest-forecast.netlify.app/*"
+  to = "https://weathernest.me/:splat"
+  status = 301
+  force = true
