@@ -53,6 +53,14 @@
                     <ul id="region-links"></ul>
                 </details>
             </div>
+            <div class="location-action">
+                <button class="use-location" id="use-location" type="button" aria-describedby="location-note">
+                    <i data-lucide="locate-fixed" aria-hidden="true"></i>
+                    Use my location
+                </button>
+                <p id="location-note">Uses your approximate location to find a forecast.</p>
+            </div>
+            <p id="location-status" role="status"></p>
             <p id="weather-status" role="status"></p>
         </section>
         <div class="page-title" id="today">
@@ -97,7 +105,7 @@
         </div>
     </main>
     <footer class="wrap footer">
-        <p>Weather data from <a href="https://open-meteo.com/">Open-Meteo</a></p>
+        <p>Weather data from <a href="https://open-meteo.com/">Open-Meteo</a> · Place lookup by <a href="https://www.bigdatacloud.com/">BigDataCloud</a></p>
         <p>By Rizwan Bhat · <a href="https://www.instagram.com/rizwan_bhat17">Instagram</a> · <a href="https://t.me/Rizwan_bhat">Telegram</a></p>
     </footer>
 </body>

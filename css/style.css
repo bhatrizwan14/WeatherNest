@@ -104,7 +104,25 @@ nav a:hover { text-decoration: underline; }
 .browse-regions[open] summary::after { transform: rotate(225deg); margin-bottom: 0; }
 #region-links { position: absolute; z-index: 2; top: 100%; right: 0; width: min(300px, 85vw); margin: 4px 0 0; }
 .location-region { margin-top: 5px; font-size: 1rem; color: var(--muted); }
-#search-status:not(:empty), #weather-status:not(:empty) { margin-top: 10px; color: var(--muted); font-size: .9rem; }
+#search-status:not(:empty), #weather-status:not(:empty), #location-status:not(:empty) { margin-top: 10px; color: var(--muted); font-size: .9rem; }
+
+.location-action { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 10px; margin-top: 4px; }
+.use-location {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    padding: 6px 0;
+    border: 0;
+    background: transparent;
+    color: var(--accent);
+    font-weight: 700;
+    font-size: .875rem;
+}
+.use-location svg { width: 17px; height: 17px; }
+.use-location:hover { text-decoration: underline; }
+.use-location:disabled { cursor: wait; color: var(--muted); }
+#location-note { color: var(--muted); font-size: .8rem; }
 
 .page-title { display: flex; justify-content: space-between; align-items: end; gap: 16px; padding-block: 30px 22px; }
 .page-date { color: var(--muted); font-size: .875rem; font-weight: 600; margin-bottom: 5px; }

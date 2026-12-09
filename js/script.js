@@ -20,6 +20,8 @@ const cityQuery = document.getElementById("city-query");
 const searchStatus = document.getElementById("search-status");
 const searchResults = document.getElementById("search-results");
 const weatherStatus = document.getElementById("weather-status");
+const locateButton = document.getElementById("use-location");
+const locationStatus = document.getElementById("location-status");
 const refreshButton = document.getElementById("weather-updated");
 
 const defaultLocation = indiaLocations.find(location => location.name === "Srinagar");
@@ -415,11 +417,70 @@ function suggest() {
     if (remote) searchTimer = setTimeout(() => findCities(name, matches), 230);
 }
 
+let locationRequest;
+
+async function openLocalForecast({ coords }, controller) {
+    if (controller.signal.aborted) return;
+    // Round before sending coordinates or putting them in a shareable URL.
+    const latitude = Number(coords.latitude.toFixed(2));
+    const longitude = Number(coords.longitude.toFixed(2));
+    locationStatus.textContent = "Finding your local forecast…";
+    try {
+        const place = await getJSON("https://api.bigdatacloud.net/data/reverse-geocode-client", {
+            latitude, longitude, localityLanguage: "en"
+        }, AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]));
+        if (controller.signal.aborted) return;
+        if (place.countryCode !== "IN") {
+            locationStatus.textContent = "Local forecasts are available in India. You can still search for an Indian place.";
+            return;
+        }
+
+        const region = displayRegion(place.principalSubdivision ?? "");
+        const name = plainSpelling(place.city || place.locality || region || "Your area");
+        locationStatus.textContent = "Opening the forecast for " + name + "…";
+        window.location.assign(forecastURL({ name, region, district: "", latitude, longitude }));
+    } catch {
+        if (!controller.signal.aborted) {
+            locationStatus.textContent = "We couldn’t identify your location. Try again or search for your city.";
+        }
+    } finally {
+        if (!controller.signal.aborted) locateButton.disabled = false;
+    }
+}
+
+locateButton.addEventListener("click", () => {
+    if (!navigator.geolocation || !window.isSecureContext) {
+        locationStatus.textContent = "Location access is unavailable here. Search for your city instead.";
+        return;
+    }
+
+    const controller = new AbortController();
+    locationRequest = controller;
+    locateButton.disabled = true;
+    locationStatus.textContent = "Waiting for location access…";
+    navigator.geolocation.getCurrentPosition(
+        position => openLocalForecast(position, controller),
+        error => {
+            if (controller.signal.aborted) return;
+            locationStatus.textContent = error.code === 1
+                ? "Location access was denied. You can search for your city instead."
+                : "We couldn’t get your location. Try again or search for your city.";
+            locateButton.disabled = false;
+        },
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+    );
+});
+
 for (const location of indiaLocations) {
     regionLinks.append(labelForResult(location.region, location.name === location.region ? "" : location.name, location));
 }
 
-cityQuery.addEventListener("input", suggest);
+cityQuery.addEventListener("input", () => {
+    locationRequest?.abort();
+    locateButton.disabled = false;
+    locationStatus.textContent = "";
+    suggest();
+});
 cityQuery.addEventListener("focus", () => {
     if (cityQuery.value && searchResults.hidden) suggest();
 });
