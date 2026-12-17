@@ -1,0 +1,11 @@
+[[redirects]]
+  from = "https://weathernest.me/*"
+  to = "https://weathernest.live/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://weathernest-forecast.netlify.app/*"
+  to = "https://weathernest.live/:splat"
+  status = 301
+  force = true
