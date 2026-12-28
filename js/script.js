@@ -103,24 +103,25 @@ function weatherIcon(icon) {
 
 function renderAQI(aqi, pollutants = {}) {
     if (requestedView === "air-quality") renderAirQualityDetail(aqi, pollutants);
-    const element = document.getElementById("aqi");
+    const marker = document.getElementById("aqi-marker");
     if (!Number.isFinite(aqi) || aqi < 0) {
-        element.textContent = "US AQI unavailable";
+        setText("aqi-number", "—");
+        setText("aqi-label", "US AQI unavailable");
+        marker.hidden = true;
         return;
     }
-    const categories = [
-        [50, "Good", "#8bd4ac"],
-        [100, "Moderate", "#f4cf7e"],
-        [150, "Unhealthy for Sensitive Groups", "#ffb48e"],
-        [200, "Unhealthy", "#ffaca4"],
-        [300, "Very Unhealthy", "#e2b3f2"],
-        [Infinity, "Hazardous", "#ff97ad"]
+    const levels = [
+        [50, "Good"], [100, "Moderate"], [150, "Unhealthy for sensitive groups"],
+        [200, "Unhealthy"], [300, "Very unhealthy"], [500, "Hazardous"]
     ];
-    const [, label, color] = categories.find(([limit]) => aqi <= limit);
-    const status = document.createElement("span");
-    status.textContent = label;
-    status.style.color = color;
-    element.replaceChildren(`US AQI ${aqi} • `, status);
+    const level = levels.findIndex(([limit]) => aqi <= limit);
+    const band = level < 0 ? levels.length - 1 : level;
+    const lower = levels[band - 1]?.[0] ?? 0;
+    const progress = Math.min(1, (aqi - lower) / (levels[band][0] - lower));
+    marker.style.setProperty("--marker", (100 * (band + progress) / levels.length) + "%");
+    marker.hidden = false;
+    setText("aqi-number", String(aqi));
+    setText("aqi-label", "US AQI · " + levels[band][1]);
 }
 
 function renderHourly(hourly, currentHour, current) {
@@ -128,28 +129,35 @@ function renderHourly(hourly, currentHour, current) {
     const nextHours = [];
     for (const [index, time] of (hourly.time ?? []).entries()) {
         if (time > currentHour) nextHours.push(index);
-        if (nextHours.length === 5) break;
+        if (nextHours.length === 11) break;
     }
 
     const entries = [
-        ["Now", current.weather_code, current.temperature_2m, currentHour],
+        ["Now", current.weather_code, current.temperature_2m, currentHour, hourly.precipitation_probability?.[(hourly.time ?? []).indexOf(currentHour)]],
         ...nextHours.map(index => [
             formatForecastDate(hourly.time[index], forecastHour),
             hourly.weather_code?.[index],
-            hourly.temperature_2m?.[index], hourly.time[index]
+            hourly.temperature_2m?.[index], hourly.time[index], hourly.precipitation_probability?.[index]
         ])
     ];
     container.replaceChildren();
-    for (const [time, code, temperature, at] of entries) {
+    const temperatures = entries.map(entry => entry[2]).filter(Number.isFinite);
+    const bottom = Math.min(...temperatures);
+    const span = Math.max(1, Math.max(...temperatures) - bottom);
+    for (const [time, code, temperature, at, rain] of entries) {
         const [condition, icon] = weatherConditions.get(code) ?? ["Unavailable", "cloud"];
         const card = document.createElement("a");
         card.href = detailURL(activeLocation, "hour", at);
         card.className = "hour-card";
-        card.setAttribute("aria-label", `${time}: ${condition}, ${formatValue(temperature, "°C")}`);
+        card.setAttribute("aria-label", `${time}: ${condition}, ${formatValue(temperature, "°C")}, precipitation chance ${formatValue(rain, "%")}`);
+        const height = Number.isFinite(temperature) ? 20 + 75 * (temperature - bottom) / span : 0;
+        card.style.setProperty("--bar-height", height + "%");
         card.innerHTML = `
             <p class="hour-time">${time}</p>
             <div class="hour-icon">${weatherIcon(icon)}</div>
-            <h3 class="hour-temp">${formatValue(temperature, "°C")}</h3>`;
+            <h3 class="hour-temp">${formatValue(temperature, "°C")}</h3>
+            <div class="hour-plot" aria-hidden="true"><span></span></div>
+            <span class="hour-rain" title="Precipitation chance">${formatValue(rain, "%")}</span>`;
         container.append(card);
     }
 }
@@ -159,6 +167,10 @@ function renderWeekly(daily, today) {
     container.replaceChildren();
     const dates = (daily.time ?? []).slice(0, 7);
     if (dates.length === 0) container.textContent = "Seven-day forecast unavailable.";
+    const lows = (daily.temperature_2m_min ?? []).slice(0, 7).filter(Number.isFinite);
+    const highs = (daily.temperature_2m_max ?? []).slice(0, 7).filter(Number.isFinite);
+    const bottom = Math.min(...lows);
+    const spread = Math.max(1, Math.max(...highs) - bottom);
     dates.forEach((date, index) => {
         const card = document.createElement("a");
         card.href = detailURL(activeLocation, "day", date);
@@ -166,13 +178,18 @@ function renderWeekly(daily, today) {
         const [condition, icon] = weatherConditions.get(daily.weather_code?.[index])
             ?? ["Unavailable", "cloud"];
         const day = date === today ? "Today" : formatForecastDate(date, forecastWeekday);
+        const low = daily.temperature_2m_min?.[index];
+        const high = daily.temperature_2m_max?.[index];
+        if (Number.isFinite(low) && Number.isFinite(high)) {
+            card.style.setProperty("--range-start", (100 * (low - bottom) / spread) + "%");
+            card.style.setProperty("--range-width", (100 * Math.max(0, high - low) / spread) + "%");
+        }
+        card.setAttribute("aria-label", `${day}, ${formatForecastDate(date, forecastDay)}: ${condition}, ${formatValue(low, "°")} to ${formatValue(high, "°")}`);
         card.innerHTML = `
-            <p class="week-day">${day}</p>
-            <p class="week-date">${formatForecastDate(date, forecastDay)}</p>
-            <div class="week-icon">${weatherIcon(icon)}</div>
-            <p class="week-condition">${condition}</p>
-            <p class="week-temp">${formatValue(daily.temperature_2m_max?.[index], "°")} /
-                ${formatValue(daily.temperature_2m_min?.[index], "°")}</p>`;
+            <span class="week-when"><strong>${day}</strong><span class="week-date">${formatForecastDate(date, forecastDay)}</span></span>
+            <div class="week-icon" title="${condition}">${weatherIcon(icon)}</div>
+            <div class="range-track" aria-hidden="true"><span></span></div>
+            <p class="week-temp">${formatValue(low, "°")} / ${formatValue(high, "°")}</p>`;
         container.append(card);
     });
 }
@@ -204,8 +221,11 @@ function renderWeather({ current, hourly = {}, daily = {} }) {
     setText("sunrise", formatForecastDate(daily.sunrise?.[todayIndex], forecastClock));
     setText("sunset", formatForecastDate(daily.sunset?.[todayIndex], forecastClock));
     document.getElementById("main-weather-icon").innerHTML = weatherIcon(icon);
-    renderHourly(hourly, currentHour, current);
-    renderWeekly(daily, today);
+    renderDashboardExtras({ current, daily, todayIndex, condition });
+    if (!requestedView) {
+        renderHourly(hourly, currentHour, current);
+        renderWeekly(daily, today);
+    }
 }
 
 async function refreshWeather(location) {
@@ -237,7 +257,8 @@ async function refreshWeather(location) {
         }, controller.signal);
         if (controller.signal.aborted) return;
         renderWeather(forecast);
-        refreshButton.textContent = "↻ Updated: " + formatForecastDate(forecast.current.time, forecastClock);
+        refreshButton.textContent = "↻ Refresh";
+        setText("model-time", "Model estimate · " + formatForecastDate(forecast.current.time, forecastClock) + " IST");
         weatherStatus.textContent = "";
     } catch {
         if (controller.signal.aborted) return;
@@ -268,7 +289,8 @@ function selectLocation(location) {
     }
     setText("condition", "Loading weather…");
     setText("feels-like", "Feels like —");
-    setText("aqi", "US AQI —");
+    setText("aqi-number", "—");
+    setText("aqi-label", "US AQI");
     for (const id of ["main-weather-icon", "hourly-forecast", "weekly-forecast"]) {
         document.getElementById(id).replaceChildren();
     }
@@ -465,9 +487,14 @@ async function openLocalForecast({ coords }, controller) {
         const region = displayRegion(place.principalSubdivision ?? "");
         const districtEntry = place.localityInfo?.administrative?.find(item =>
             /district/i.test(item.description ?? "") && /district/i.test(item.name ?? ""));
-        const name = plainSpelling(place.locality || place.city || districtEntry?.name || region || "Your area");
+        const providerName = plainSpelling(place.locality || place.city || districtEntry?.name || region || "Your area");
         const city = plainSpelling(place.city || "");
         const districtName = plainSpelling(districtEntry?.name ?? "").replace(/ district$/i, "");
+        const nearby = searchKey(providerName) === searchKey(city || districtName || region)
+            ? await findNearbyNeighborhood(coords, region, city || districtName, controller.signal)
+            : null;
+        if (controller.signal.aborted) return;
+        const name = nearby ? "Near " + nearby : providerName;
         const district = city && city !== name ? city : districtName;
         locationStatus.textContent = "Opening the forecast for " + name + "…";
         window.location.assign(forecastURL({ name, region, district, latitude, longitude }));

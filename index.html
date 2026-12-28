@@ -2,125 +2,211 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>WeatherNest | India Weather Forecast</title>
-    <meta name="description" content="Check current weather, hourly and seven-day forecasts, and air quality for cities and towns across India.">
-    <meta name="theme-color" content="#151923">
+    <meta name="description" content="Local forecasts, air quality, and practical weather guides for India.">
+    <meta name="theme-color" content="#0b1017">
     <link rel="canonical" href="https://weathernest.live/">
     <link rel="icon" href="/assets/favicon/favicon.ico">
     <link rel="apple-touch-icon" href="/assets/favicon/apple-touch-icon.png">
     <link rel="manifest" href="/assets/favicon/site.webmanifest">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
     <script defer src="/js/locations.js"></script>
     <script defer src="/js/script.js"></script>
     <script defer src="/js/forecast-detail.js"></script>
+    <script defer src="/js/dashboard.js"></script>
 </head>
-<body>
-    <header class="masthead">
-        <div class="wrap header-inner">
+<body class="weather-home">
+    <header class="site-header">
+        <div class="wrap site-header-inner">
             <a class="brand" href="/">
                 <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="/assets/weather-icons.svg#cloud-sun"></use></svg></span>
                 WeatherNest
             </a>
             <nav aria-label="Main navigation">
-                <a data-view="" href="/">Forecast</a>
-                <a data-view="hourly" href="/weather/jammu-and-kashmir/hourly/">Hourly</a>
+                <a data-view="" href="/">Local forecast</a>
                 <a data-view="air-quality" href="/weather/jammu-and-kashmir/air-quality/">Air quality</a>
+                <a href="/guides/">Weather journal</a>
                 <a href="/tools/">Tools</a>
-                <a href="/guides/">Guides</a>
             </nav>
             <p class="clock" id="live-time">IST</p>
         </div>
     </header>
-    <main class="wrap">
-        <section class="location-picker" aria-label="Choose a weather location">
-            <div class="location-fields">
-                <form id="city-search" role="search">
-                    <label for="city-query">Find a forecast</label>
-                    <div class="search-fields">
-                        <button type="submit" aria-label="Search">
-                            <svg class="icon" aria-hidden="true"><use href="/assets/weather-icons.svg#search"></use></svg>
-                        </button>
-                        <input id="city-query" type="search" placeholder="Search city, state or territory"
-                            autocomplete="off" aria-controls="search-results">
+
+    <main>
+        <div class="weather-stage" id="today">
+            <div class="wrap stage-inner">
+                <section class="location-picker" aria-label="Choose a weather location">
+                    <div class="location-fields">
+                        <form id="city-search" role="search">
+                            <label class="sr-only" for="city-query">Find a forecast</label>
+                            <div class="search-fields">
+                                <button type="submit" aria-label="Search">
+                                    <svg class="icon" aria-hidden="true"><use href="/assets/weather-icons.svg#search"></use></svg>
+                                </button>
+                                <input id="city-query" type="search" placeholder="Search any place" autocomplete="off" aria-controls="search-results">
+                            </div>
+                            <p id="search-status" role="status"></p>
+                            <ul id="search-results" aria-label="Matching locations" hidden></ul>
+                        </form>
+                        <div class="location-action">
+                            <button class="use-location" id="use-location" type="button" aria-describedby="location-note">
+                                <svg class="icon" aria-hidden="true"><use href="/assets/weather-icons.svg#locate-fixed"></use></svg>
+                                Use my location
+                            </button>
+                            <p id="location-note" class="sr-only">Uses an approximate location for weather and checks nearby neighbourhood names on your device.</p>
+                        </div>
                     </div>
-                    <p id="search-status" role="status"></p>
-                    <ul id="search-results" aria-label="Matching locations" hidden></ul>
-                </form>
-                <details id="browse-regions" class="browse-regions">
-                    <summary>Browse states and territories</summary>
-                    <ul id="region-links"></ul>
-                </details>
-            </div>
-            <div class="location-action">
-                <button class="use-location" id="use-location" type="button" aria-describedby="location-note">
-                    <svg class="icon" aria-hidden="true"><use href="/assets/weather-icons.svg#locate-fixed"></use></svg>
-                    Use my location
-                </button>
-                <p id="location-note">Uses your approximate location to find a forecast.</p>
-            </div>
-            <p id="location-status" role="status"></p>
-            <p id="weather-status" role="status"></p>
-        </section>
-        <div class="page-title" id="today">
-            <div>
-                <p class="page-date" id="local-date"></p>
-                <h1 id="current-location">Srinagar</h1>
-                <p class="location-region" id="current-region">Jammu and Kashmir</p>
-            </div>
-            <button id="weather-updated" type="button" aria-label="Refresh weather">Refresh weather</button>
-        </div>
-        <div class="dashboard">
-            <section class="hero panel" aria-labelledby="current-title">
-                <h2 id="current-title"><a data-view="current">Current weather</a></h2>
-                <div class="hero-reading">
+                    <details id="browse-regions" class="browse-regions">
+                        <summary>Explore India</summary>
+                        <ul id="region-links"></ul>
+                    </details>
+                    <p id="location-status" role="status"></p>
+                </section>
+
+                <div class="stage-heading">
                     <div>
-                        <p id="temperature" class="temperature">—</p>
-                        <p id="condition" class="condition">Loading weather…</p>
-                        <a data-view="current" id="feels-like" class="muted">Feels like —</a>
+                        <p class="stage-date" id="local-date"></p>
+                        <h1 id="current-location">Srinagar</h1>
+                        <p id="current-region" class="location-region">Jammu and Kashmir</p>
                     </div>
-                    <div class="weather-icon" id="main-weather-icon"></div>
+                    <div class="refresh-area">
+                        <span id="model-time">Open-Meteo model</span>
+                        <button id="weather-updated" type="button" aria-label="Refresh weather">↻ Refresh</button>
+                    </div>
+                </div>
+                <p id="weather-status" role="status"></p>
+
+                <section class="hero-overview" aria-label="Local weather at a glance">
+                    <div class="hero-reading">
+                        <div class="weather-icon" id="main-weather-icon"></div>
+                        <div>
+                            <p id="temperature" class="temperature">—</p>
+                            <p id="condition" class="condition">Loading weather…</p>
+                            <a data-view="current" id="feels-like" class="muted">Feels like —</a>
+                        </div>
+                    </div>
+                    <div class="glance">
+                        <a data-view="current" class="glance-item">
+                            <span>Today’s high / low</span><strong id="today-range">—</strong>
+                        </a>
+                        <a data-view="precipitation" class="glance-item">
+                            <span>Precipitation chance</span><strong id="precipitation">—</strong>
+                        </a>
+                        <a data-view="wind" class="glance-item">
+                            <span>Wind</span><strong id="wind">—</strong>
+                        </a>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <div class="wrap dashboard">
+            <nav class="forecast-jump" aria-label="Forecast sections">
+                <a href="#hourly">Next 12 hours</a>
+                <a href="#weekly">7-day outlook</a>
+                <a href="#conditions">Local conditions</a>
+                <a href="#journal">Weather journal</a>
+            </nav>
+            <div class="forecast-grid">
+                <section class="forecast-surface" id="hourly">
+                    <div class="section-heading">
+                        <h2>Next 12 hours</h2>
+                        <a data-view="hourly">Full hourly forecast <span class="link-arrow" aria-hidden="true"></span></a>
+                    </div>
+                    <div class="hourly-scroll" id="hourly-forecast" tabindex="0" aria-label="Hourly temperatures and precipitation chances"></div>
+                </section>
+                <section class="forecast-surface" id="weekly">
+                    <div class="section-heading">
+                        <h2>7-day outlook</h2>
+                        <a data-view="weekly">All days <span class="link-arrow" aria-hidden="true"></span></a>
+                    </div>
+                    <div id="weekly-forecast" aria-label="Daily temperature ranges"></div>
+                </section>
+            </div>
+
+            <section class="conditions-section" id="conditions" aria-labelledby="conditions-title">
+                <div class="section-heading"><h2 id="conditions-title">Local conditions</h2></div>
+                <div class="reading-grid">
+                    <article class="reading-card air-card">
+                        <h3><a data-view="air-quality">Air quality <span class="link-arrow" aria-hidden="true"></span></a></h3>
+                        <p id="aqi-number" class="reading-value">—</p>
+                        <p id="aqi-label" class="reading-caption">US AQI</p>
+                        <div aria-hidden="true" class="aqi-scale"><span id="aqi-marker" hidden></span></div>
+                    </article>
+                    <article class="reading-card daylight-card">
+                        <h3><a data-view="daylight">Daylight <span class="link-arrow" aria-hidden="true"></span></a></h3>
+                        <div aria-hidden="true" class="daylight-arc"><span id="sun-marker" hidden></span></div>
+                        <dl class="daylight-hours">
+                            <div><dt>Sunrise</dt><dd id="sunrise">—</dd></div>
+                            <div><dt>Sunset</dt><dd id="sunset">—</dd></div>
+                        </dl>
+                    </article>
+                    <article class="reading-card">
+                        <h3>More readings</h3>
+                        <dl class="measurements">
+                            <div><dt><a data-view="humidity">Humidity</a></dt><dd id="humidity">—</dd></div>
+                            <div><dt><a data-view="current">Visibility</a></dt><dd id="visibility">—</dd></div>
+                            <div><dt><a data-view="daylight">UV index</a></dt><dd id="uv">—</dd></div>
+                        </dl>
+                    </article>
                 </div>
             </section>
-            <section class="details panel" aria-labelledby="details-title">
-                <h2 id="details-title">Conditions</h2>
-                <dl class="stats">
-                    <div><dt><a data-view="humidity">Humidity</a></dt><dd id="humidity">—</dd></div>
-                    <div><dt><a data-view="wind">Wind</a></dt><dd id="wind">—</dd></div>
-                    <div><dt><a data-view="precipitation">Precipitation chance</a></dt><dd id="precipitation">—</dd></div>
-                    <div><dt><a data-view="daylight">Sunrise</a></dt><dd id="sunrise">—</dd></div>
-                    <div><dt><a data-view="daylight">Sunset</a></dt><dd id="sunset">—</dd></div>
-                    <div><dt><a data-view="current">Visibility</a></dt><dd id="visibility">—</dd></div>
-                    <div><dt><a data-view="daylight">UV index</a></dt><dd id="uv">—</dd></div>
-                </dl>
-                <a data-view="air-quality" id="aqi">US AQI —</a>
+
+            <section class="journal" id="journal" aria-labelledby="journal-title">
+                <div class="section-heading">
+                    <h2 id="journal-title">Weather journal</h2>
+                    <a href="/guides/">Browse all guides <span class="link-arrow" aria-hidden="true"></span></a>
+                </div>
+                <div class="journal-grid">
+                    <article class="brief-card">
+                        <p><a data-view="brief">Local forecast brief <span class="link-arrow" aria-hidden="true"></span></a></p>
+                        <h3 id="brief-heading">Today’s local forecast</h3>
+                        <p id="brief-text">The brief will appear when forecast data arrives.</p>
+                        <p id="brief-time"></p>
+                    </article>
+                    <div class="story-list" id="featured-stories"></div>
+                </div>
             </section>
-            <section class="hourly panel" id="hourly">
-                <h2><a data-view="hourly">Hourly forecast</a></h2>
-                <div class="hourly-scroll" id="hourly-forecast" tabindex="0" aria-label="Hourly forecast cards"></div>
-            </section>
-            <section class="weekly panel" id="weekly">
-                <h2><a data-view="weekly">7-day forecast</a></h2>
-                <div class="weekly-scroll" id="weekly-forecast" aria-label="Seven-day forecast cards"></div>
+
+            <section class="newsletter" aria-labelledby="newsletter-title">
+                <div>
+                    <p>Coming soon</p>
+                    <h2 id="newsletter-title">The WeatherNest newsletter</h2>
+                    <p>Local outlooks and practical guides for the season ahead.</p>
+                </div>
+                <a href="mailto:updates@weathernest.live?subject=WeatherNest%20newsletter%20interest">Let us know you’re interested <span class="link-arrow" aria-hidden="true"></span></a>
             </section>
         </div>
-        <section id="forecast-detail" class="panel forecast-detail" hidden aria-labelledby="detail-title">
-            <a data-view="" class="back-forecast">← All forecasts</a>
+
+        <section id="forecast-detail" class="wrap panel forecast-detail" hidden aria-labelledby="detail-title">
+            <a data-view="" class="back-forecast">← Back to local forecast</a>
             <h2 id="detail-title"></h2>
             <p id="detail-summary" class="muted" role="status"></p>
             <div id="detail-content"></div>
         </section>
     </main>
-    <footer class="wrap footer">
-        <nav aria-label="Site information">
-            <a href="/about/">About</a><a href="/contact/">Contact</a><a href="/data-sources/">Data sources</a>
-            <a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/disclaimer/">Disclaimer</a>
-        </nav>
-        <p>Weather data from <a href="https://open-meteo.com/">Open-Meteo</a> · Place lookup by <a href="https://www.bigdatacloud.com/">BigDataCloud</a></p>
-        <p>By Rizwan Bhat · <a href="https://www.instagram.com/rizwan_bhat17">Instagram</a> · <a href="https://t.me/Rizwan_bhat">Telegram</a></p>
+
+    <footer class="site-footer">
+        <div class="wrap">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a class="brand" href="/">WeatherNest</a>
+                    <p>Local weather and air quality across India, with guides for planning around both.</p>
+                </div>
+                <nav aria-label="Explore WeatherNest"><h2>Explore</h2><a href="/">Local forecast</a><a data-view="air-quality">Air quality</a><a href="/guides/">Weather journal</a><a href="/tools/">Tools</a></nav>
+                <nav aria-label="About WeatherNest"><h2>WeatherNest</h2><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/data-sources/">Data sources</a><a href="/disclaimer/">Disclaimer</a></nav>
+                <nav aria-label="Policies"><h2>Policies</h2><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
+            </div>
+            <div class="footer-meta">
+                <p>Forecasts by <a href="https://open-meteo.com/">Open-Meteo</a> · Location sources listed on <a href="/data-sources/">Data sources</a></p>
+                <p>Created by Rizwan Bhat · <a href="https://www.instagram.com/rizwan_bhat17">Instagram</a> · <a href="https://t.me/Rizwan_bhat">Telegram</a></p>
+            </div>
+        </div>
     </footer>
 </body>
 </html>

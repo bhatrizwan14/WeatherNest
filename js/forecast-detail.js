@@ -8,7 +8,8 @@ const forecastViews = {
     humidity: "Humidity",
     wind: "Wind and gusts",
     precipitation: "Precipitation",
-    daylight: "Daylight and UV index"
+    daylight: "Daylight and UV index",
+    brief: "Local forecast brief"
 };
 
 const detailPanel = document.getElementById("forecast-detail");
@@ -128,6 +129,9 @@ function renderForecastDetail(view, at, { current, hourly, daily, today, hourInd
         ["Daily maximum UV index", formatValue(daily.uv_index_max?.[targetDay], "")]
     ];
     switch (view) {
+        case "brief":
+            renderBriefDetail(current, daily, todayIndex);
+            break;
         case "hour":
             showReadings(formatForecastDate(time, forecastDay) + ", " + formatForecastDate(time, forecastClock) + " IST", [
                 ["Conditions", conditionAt(hourly.weather_code?.[targetHour])],
@@ -187,5 +191,3 @@ function renderForecastDetail(view, at, { current, hourly, daily, today, hourInd
         }
     }
 }
-
-startForecast();
