@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0e1520">
+    <title>Weather tools | WeatherNest</title>
+    <meta name="description" content="Estimate the heat index and AC energy cost, or look up what a UV index means.">
+    <link rel="canonical" href="https://weathernest.live/tools/">
+    <link rel="icon" href="/assets/favicon/favicon.ico">
+    <link rel="stylesheet" href="/css/style.css">
+    <script defer src="/js/tools.js"></script>
+</head>
+<body>
+<header class="masthead">
+    <div class="wrap header-inner">
+        <a class="brand" href="/">WeatherNest</a>
+        <nav aria-label="Main navigation"><a href="/">Forecast</a><a href="/tools/">Tools</a><a href="/guides/">Guides</a></nav>
+    </div>
+</header>
+<main class="wrap content-page">
+    <h1>Weather tools</h1>
+    <p class="page-intro">Estimate the heat index and AC energy cost, or look up what a UV index means.</p>
+
+<div class="info-grid">
+    <form class="panel reading-page calculator" id="heat-tool">
+        <h2>Heat index</h2><p>Estimate how hot it feels in shade for temperatures of at least 27°C.</p>
+        <label>Air temperature (°C)<input name="temperature" type="number" min="27" max="55" step="0.1" required value="34"></label>
+        <label>Relative humidity (%)<input name="humidity" type="number" min="0" max="100" step="1" required value="60"></label>
+        <button type="submit">Calculate heat index</button><output aria-live="polite"></output>
+        <p><a href="/guides/heat-index/">About the heat index</a></p>
+    </form>
+    <form class="panel reading-page calculator" id="ac-tool">
+        <h2>AC running cost</h2><p>Estimate the energy charge using your AC’s average power draw and electricity tariff.</p>
+        <label>Average power draw (kW)<input name="power" type="number" min="0.01" max="100" step="0.01" value="1.2" required></label>
+        <label>Hours per day<input name="hours" type="number" min="0" max="24" step="0.1" value="6" required></label>
+        <label>Tariff (₹ per kWh)<input name="price" type="number" min="0" max="1000" step="0.01" value="8" required></label>
+        <button type="submit">Estimate cost</button><output aria-live="polite"></output>
+    </form>
+    <form class="panel reading-page calculator" id="uv-tool">
+        <h2>UV index guide</h2><p>Enter the UV index shown on your forecast to see its exposure category.</p>
+        <label>UV index<input name="index" type="number" min="0" max="25" step="1" value="6" required></label>
+        <button type="submit">Check UV level</button><output aria-live="polite"></output>
+        <p><a href="/guides/uv-index/">Read the sun protection guide</a></p>
+    </form>
+</div>
+
+</main>
+<footer class="wrap footer">
+    <nav aria-label="Site information">
+        <a href="/about/">About</a><a href="/contact/">Contact</a><a href="/data-sources/">Data sources</a>
+        <a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/disclaimer/">Disclaimer</a>
+    </nav>
+</footer>
+</body>
+</html>

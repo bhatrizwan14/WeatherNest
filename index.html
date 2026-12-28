@@ -14,21 +14,23 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/style.css">
-    <script defer src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
     <script defer src="/js/locations.js"></script>
     <script defer src="/js/script.js"></script>
+    <script defer src="/js/forecast-detail.js"></script>
 </head>
 <body>
     <header class="masthead">
         <div class="wrap header-inner">
             <a class="brand" href="/">
-                <span class="brand-mark"><i data-lucide="cloud-sun" aria-hidden="true"></i></span>
+                <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="/assets/weather-icons.svg#cloud-sun"></use></svg></span>
                 WeatherNest
             </a>
-            <nav aria-label="Forecast sections">
-                <a href="#today">Today</a>
-                <a href="#hourly">Hourly</a>
-                <a href="#weekly">7-day</a>
+            <nav aria-label="Main navigation">
+                <a data-view="" href="/">Forecast</a>
+                <a data-view="hourly" href="/weather/jammu-and-kashmir/hourly/">Hourly</a>
+                <a data-view="air-quality" href="/weather/jammu-and-kashmir/air-quality/">Air quality</a>
+                <a href="/tools/">Tools</a>
+                <a href="/guides/">Guides</a>
             </nav>
             <p class="clock" id="live-time">IST</p>
         </div>
@@ -40,7 +42,7 @@
                     <label for="city-query">Find a forecast</label>
                     <div class="search-fields">
                         <button type="submit" aria-label="Search">
-                            <i data-lucide="search" aria-hidden="true"></i>
+                            <svg class="icon" aria-hidden="true"><use href="/assets/weather-icons.svg#search"></use></svg>
                         </button>
                         <input id="city-query" type="search" placeholder="Search city, state or territory"
                             autocomplete="off" aria-controls="search-results">
@@ -55,7 +57,7 @@
             </div>
             <div class="location-action">
                 <button class="use-location" id="use-location" type="button" aria-describedby="location-note">
-                    <i data-lucide="locate-fixed" aria-hidden="true"></i>
+                    <svg class="icon" aria-hidden="true"><use href="/assets/weather-icons.svg#locate-fixed"></use></svg>
                     Use my location
                 </button>
                 <p id="location-note">Uses your approximate location to find a forecast.</p>
@@ -73,12 +75,12 @@
         </div>
         <div class="dashboard">
             <section class="hero panel" aria-labelledby="current-title">
-                <h2 id="current-title">Current weather</h2>
+                <h2 id="current-title"><a data-view="current">Current weather</a></h2>
                 <div class="hero-reading">
                     <div>
                         <p id="temperature" class="temperature">—</p>
                         <p id="condition" class="condition">Loading weather…</p>
-                        <p id="feels-like" class="muted">Feels like —</p>
+                        <a data-view="current" id="feels-like" class="muted">Feels like —</a>
                     </div>
                     <div class="weather-icon" id="main-weather-icon"></div>
                 </div>
@@ -86,25 +88,37 @@
             <section class="details panel" aria-labelledby="details-title">
                 <h2 id="details-title">Conditions</h2>
                 <dl class="stats">
-                    <div><dt>Humidity</dt><dd id="humidity">—</dd></div>
-                    <div><dt>Wind</dt><dd id="wind">—</dd></div>
-                    <div><dt>Precipitation chance</dt><dd id="precipitation">—</dd></div>
-                    <div><dt>Sunrise</dt><dd id="sunrise">—</dd></div>
-                    <div><dt>Sunset</dt><dd id="sunset">—</dd></div>
+                    <div><dt><a data-view="humidity">Humidity</a></dt><dd id="humidity">—</dd></div>
+                    <div><dt><a data-view="wind">Wind</a></dt><dd id="wind">—</dd></div>
+                    <div><dt><a data-view="precipitation">Precipitation chance</a></dt><dd id="precipitation">—</dd></div>
+                    <div><dt><a data-view="daylight">Sunrise</a></dt><dd id="sunrise">—</dd></div>
+                    <div><dt><a data-view="daylight">Sunset</a></dt><dd id="sunset">—</dd></div>
+                    <div><dt><a data-view="current">Visibility</a></dt><dd id="visibility">—</dd></div>
+                    <div><dt><a data-view="daylight">UV index</a></dt><dd id="uv">—</dd></div>
                 </dl>
-                <p id="aqi">US AQI —</p>
+                <a data-view="air-quality" id="aqi">US AQI —</a>
             </section>
             <section class="hourly panel" id="hourly">
-                <h2>Hourly forecast</h2>
+                <h2><a data-view="hourly">Hourly forecast</a></h2>
                 <div class="hourly-scroll" id="hourly-forecast" tabindex="0" aria-label="Hourly forecast cards"></div>
             </section>
             <section class="weekly panel" id="weekly">
-                <h2>7-day forecast</h2>
+                <h2><a data-view="weekly">7-day forecast</a></h2>
                 <div class="weekly-scroll" id="weekly-forecast" aria-label="Seven-day forecast cards"></div>
             </section>
         </div>
+        <section id="forecast-detail" class="panel forecast-detail" hidden aria-labelledby="detail-title">
+            <a data-view="" class="back-forecast">← All forecasts</a>
+            <h2 id="detail-title"></h2>
+            <p id="detail-summary" class="muted" role="status"></p>
+            <div id="detail-content"></div>
+        </section>
     </main>
     <footer class="wrap footer">
+        <nav aria-label="Site information">
+            <a href="/about/">About</a><a href="/contact/">Contact</a><a href="/data-sources/">Data sources</a>
+            <a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/disclaimer/">Disclaimer</a>
+        </nav>
         <p>Weather data from <a href="https://open-meteo.com/">Open-Meteo</a> · Place lookup by <a href="https://www.bigdatacloud.com/">BigDataCloud</a></p>
         <p>By Rizwan Bhat · <a href="https://www.instagram.com/rizwan_bhat17">Instagram</a> · <a href="https://t.me/Rizwan_bhat">Telegram</a></p>
     </footer>
