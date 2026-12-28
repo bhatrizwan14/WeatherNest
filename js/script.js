@@ -526,7 +526,7 @@ if (requestedLocation) {
     if (window.location.pathname !== "/") {
         document.title = locationLabel(requestedLocation) + " Weather | WeatherNest";
         document.querySelector('link[rel="canonical"]').href =
-            new URL(forecastURL(requestedLocation), "https://weathernest.me").href;
+            new URL(forecastURL(requestedLocation), "https://weathernest.live").href;
     }
     selectLocation(requestedLocation);
 } else {

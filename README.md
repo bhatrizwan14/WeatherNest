@@ -8,7 +8,7 @@ A modern weather forecasting web application built using HTML, CSS, and JavaScri
 
 **Visit WeatherNest here:**
 
-https://weathernest.me
+https://weathernest.live
 
 ---
 
