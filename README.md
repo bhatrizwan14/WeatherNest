@@ -1,6 +1,6 @@
 # 🌦️ WeatherNest
 
-A modern weather forecasting web application built using HTML, CSS, and JavaScript.
+WeatherNest provides local forecasts, air quality, weather guides, and weather tools for India.
 
 ---
 
@@ -14,55 +14,39 @@ https://weathernest.live
 
 ## 📖 About
 
-WeatherNest is a clean and responsive weather forecasting web application that provides real-time weather information in a modern glassmorphism interface. It currently focuses on delivering accurate weather updates, hourly forecasts, a 7-day forecast, and air quality information in a simple and user-friendly experience.
+WeatherNest uses Open-Meteo data to show current conditions, hourly forecasts, and a seven-day outlook. Browse forecasts by Indian state or union territory, search for a place, or use browser location to find a nearby forecast.
 
 ---
 
 ## ✨ Features
 
-- A starting city for every Indian state and union territory
-- Search for Indian cities and towns using Open-Meteo
-
-- 🌡️ Live temperature
-- 🌤️ Current weather condition
-- 💨 Wind speed
-- 💧 Humidity
-- ☔ Rain probability
-- 🌅 Sunrise and sunset times
-- 🌍 Air Quality Index (AQI)
-- 🕒 Hourly Forecast
-- 📅 7-Day Forecast
-- 📱 Fully Responsive Design
-- 🎨 Glassmorphism User Interface
+- Current conditions, hourly forecasts, and a seven-day outlook
+- Air quality, UV index, sunrise, and sunset
+- Forecast search and browser geolocation
+- A weather journal with seasonal guides and explainers
+- Weather tools for everyday planning
 
 ---
 
 ## 🛠️ Built With
 
-- HTML5
-- CSS3
-- JavaScript (ES6)
-- Open-Meteo API
-- Lucide Icons
-- Netlify
-- Git
-- GitHub
+- HTML, CSS, and JavaScript
+- Forecast and air-quality data from Open-Meteo
+- Static hosting and forecast-route rewrites on Netlify
 
 ---
 
 ## 📂 Project Structure
 
 ```text
-WeatherNest
-│
-├── assets/
-├── css/
-│   └── style.css
-├── js/
-│   ├── locations.js
-│   └── script.js
-├── index.html
-└── netlify.toml
+WeatherNest/
+├── assets/        # Brand assets, icons, imagery, and place data
+├── css/           # Shared styling and the forecast dashboard
+├── guides/        # Weather journal
+├── js/            # Location search, forecasts, and dashboard interactions
+├── tools/         # Weather tools
+├── index.html     # Forecast dashboard
+└── netlify.toml   # Domain redirects and forecast routes
 ```
 
 ---
@@ -75,7 +59,7 @@ Clone the repository:
 git clone https://github.com/bhatrizwan14/WeatherNest.git
 ```
 
-Open the folder in Visual Studio Code and launch `index.html` using Live Server.
+Serve the repository root over HTTP to preview the homepage. To test direct links under `/weather/`, use Netlify Dev so the rewrite in `netlify.toml` is applied.
 
 ---
 
