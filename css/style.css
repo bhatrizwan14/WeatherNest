@@ -36,8 +36,12 @@ button, select { cursor: pointer; }
     border-radius: 10px;
 }
 .brand { display: inline-flex; gap: 10px; align-items: center; color: var(--ink); font-size: 1.15rem; font-weight: 700; text-decoration: none; }
-.brand-mark { display: grid; place-items: center; background: var(--raised); color: var(--accent); border: 1px solid var(--line); width: 36px; height: 36px; border-radius: 8px; }
-.brand-mark svg { width: 21px; height: 21px; }
+.brand::before {
+    content: "";
+    flex: 0 0 36px;
+    height: 36px;
+    background: url("/assets/weathernest-mark.png") center / contain no-repeat;
+}
 nav { display: flex; gap: 24px; }
 nav a { color: var(--muted); text-decoration: none; font-size: .92rem; font-weight: 600; }
 nav a:hover { color: var(--ink); text-decoration: underline; }

@@ -17,7 +17,6 @@
 .site-header { background: #0c1920; color: #e9f2f0; }
 .site-header-inner { display: flex; align-items: center; min-height: 70px; gap: clamp(18px, 5vw, 70px); }
 .site-header .brand { color: #f1faf2; font-size: 1.25rem; letter-spacing: -.04em; }
-.site-header .brand-mark { background: #305344; border: 0; border-radius: 50%; color: #d7f8dc; }
 .site-header nav { gap: clamp(12px, 2vw, 30px); }
 .site-header nav a { color: #d2e2de; display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
 .site-header nav a[aria-current="page"] { color: #b6f1c8; }
