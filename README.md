@@ -22,7 +22,7 @@ WeatherNest uses Open-Meteo data to show current conditions, hourly forecasts, a
 
 - Current conditions, hourly forecasts, and a seven-day outlook
 - Air quality, UV index, sunrise, and sunset
-- Forecast search and browser geolocation
+- Locality, district, and city search, with approximate postal locations and browser geolocation
 - A weather journal with seasonal guides and explainers
 - Weather tools for everyday planning
 

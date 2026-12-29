@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/dashboard.css">
     <script defer src="/js/locations.js"></script>
+    <script defer src="/js/locality-search.js"></script>
     <script defer src="/js/script.js"></script>
     <script defer src="/js/forecast-detail.js"></script>
     <script defer src="/js/dashboard.js"></script>
@@ -45,7 +46,7 @@
                                 <button type="submit" aria-label="Search">
                                     <svg class="icon" aria-hidden="true"><use href="/assets/weather-icons.svg#search"></use></svg>
                                 </button>
-                                <input id="city-query" type="search" placeholder="Search any place" autocomplete="off" aria-controls="search-results">
+                                <input id="city-query" type="search" placeholder="Search a locality, city or district" autocomplete="off" aria-controls="search-results">
                             </div>
                             <p id="search-status" role="status"></p>
                             <ul id="search-results" aria-label="Matching locations" hidden></ul>

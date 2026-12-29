@@ -279,7 +279,9 @@ async function refreshWeather(location) {
 function selectLocation(location) {
     activeLocation = location;
     setText("current-location", location.name);
-    setText("current-region", [...new Set([location.district, location.region])].filter(value => value && value !== location.name).join(", ") || "India");
+    const area = [...new Set([location.district, location.region])]
+        .filter(value => value && value !== location.name).join(", ") || "India";
+    setText("current-region", location.postal ? area + " · Approximate postal location" : area);
     for (const link of document.querySelectorAll("[data-view]")) {
         link.href = detailURL(location, link.dataset.view);
         if (link.closest("nav") && link.dataset.view === (requestedView ?? "")) link.setAttribute("aria-current", "page");
@@ -338,9 +340,10 @@ function forecastURL(location) {
         return "/weather/" + slug(location.region) + "/";
     }
     const query = new URLSearchParams({
-        name: location.name, region: location.region, district: location.district,
+        name: location.name, region: location.region, district: location.district || "",
         lat: location.latitude.toFixed(5), lon: location.longitude.toFixed(5)
     });
+    if (location.postal) query.set("source", "postal");
     return "/weather/" + (slug(location.name) || "place") + "/?" + query;
 }
 
@@ -369,7 +372,8 @@ function locationFromURL() {
     return {
         name, latitude, longitude,
         region: query.get("region")?.trim().slice(0, 100) ?? "",
-        district: query.get("district")?.trim().slice(0, 100) ?? ""
+        district: query.get("district")?.trim().slice(0, 100) ?? "",
+        postal: query.get("source") === "postal"
     };
 }
 
@@ -418,52 +422,52 @@ function stopSearch() {
     searchRequest?.abort();
 }
 
-async function findCities(name, local) {
+async function searchOpenMeteo(name, query, signal) {
+    const data = await getJSON("https://geocoding-api.open-meteo.com/v1/search", {
+        name, countryCode: "IN", count: searchResultLimit, language: "en"
+    }, AbortSignal.any([signal, AbortSignal.timeout(4000)]));
+    return (data.results ?? []).flatMap(result => {
+        if (result.country_code !== "IN" || !result.name || !Number.isFinite(result.latitude)
+            || !Number.isFinite(result.longitude)) return [];
+        const location = {
+            name: plainSpelling(result.name), region: displayRegion(result.admin1 ?? ""),
+            district: plainSpelling(result.admin2 ?? ""),
+            latitude: result.latitude, longitude: result.longitude
+        };
+        return placeMatch(location, Math.min(placeNameRank(query, location), 5));
+    });
+}
+
+async function findPlaces(name, query, presets) {
     const controller = new AbortController();
     searchRequest = controller;
-    try {
-        const data = await getJSON("https://geocoding-api.open-meteo.com/v1/search", {
-            name, countryCode: "IN", count: 10, language: "en"
-        }, controller.signal);
-        if (controller.signal.aborted || searchResults.contains(document.activeElement)) return;
-        const matches = [...local];
-        for (const result of data.results ?? []) {
-            if (result.country_code !== "IN" || !result.name || !Number.isFinite(result.latitude)
-                || !Number.isFinite(result.longitude)) continue;
-            const location = {
-                name: plainSpelling(result.name), region: displayRegion(result.admin1 ?? ""),
-                district: plainSpelling(result.admin2 ?? ""),
-                latitude: result.latitude, longitude: result.longitude
-            };
-            const duplicate = matches.some(match => searchKey(match.location.name) === searchKey(location.name)
-                && searchKey(match.location.region) === searchKey(location.region)
-                && Math.abs(match.location.latitude - location.latitude) < 0.12
-                && Math.abs(match.location.longitude - location.longitude) < 0.12);
-            if (!duplicate) {
-                const detail = [...new Set([location.district, location.region].filter(value => value && value !== location.name))];
-                matches.push({ title: location.name, detail: detail.join(", ") || "India", location });
-            }
-        }
-        renderMatches(matches.slice(0, 10), matches.length ? "" : "No matching places in India.");
-    } catch {
-        if (!controller.signal.aborted) {
-            searchStatus.textContent = local.length ? "More places are temporarily unavailable." : "City search is temporarily unavailable.";
-        }
-    }
+    const remote = query.length >= 3 ? searchOpenMeteo(name, query, controller.signal).catch(() => null) : [];
+    const { matches: indexed, unavailable } = await searchIndexedLocalities(query);
+    if (controller.signal.aborted) return;
+    const available = rankedPlaceMatches([...presets, ...indexed]);
+    const canRender = () => !controller.signal.aborted && !searchResults.contains(document.activeElement);
+    if (available.length && canRender()) renderMatches(available.slice(0, searchResultLimit), "");
+
+    const additional = await remote;
+    if (!canRender()) return;
+    const matches = rankedPlaceMatches([...presets, ...indexed, ...(additional ?? [])]);
+    const message = matches.length > searchResultLimit
+        ? "Add a district or state to narrow your search."
+        : matches.length ? "" : additional && !unavailable ? "No matching places in India." : "More places are temporarily unavailable.";
+    renderMatches(matches.slice(0, searchResultLimit), message);
 }
 
 function suggest() {
     stopSearch();
     const name = cityQuery.value.trim();
-    const query = searchKey(name);
+    const query = localityKey(name);
     if (query.length < 2) {
         renderMatches([], "");
         return;
     }
-    const matches = localMatches(query);
-    const remote = query.length >= 3;
-    renderMatches(matches, !matches.length && remote ? "Searching…" : "");
-    if (remote) searchTimer = setTimeout(() => findCities(name, matches), 230);
+    const presets = localMatches(query);
+    renderMatches(presets, presets.length ? "" : "Searching…");
+    searchTimer = setTimeout(() => findPlaces(name, query, presets), 230);
 }
 
 let locationRequest;
@@ -554,9 +558,9 @@ citySearch.addEventListener("submit", event => {
 });
 citySearch.addEventListener("keydown", event => {
     if (event.key === "Escape") {
+        cityQuery.focus();
         stopSearch();
         renderMatches([], "");
-        cityQuery.focus();
     }
     if (event.key === "ArrowDown" && event.target === cityQuery && !searchResults.hidden) {
         event.preventDefault();
