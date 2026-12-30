@@ -36,7 +36,7 @@
                 return value(current.relative_humidity_2m, "% relative humidity");
             case "pre-monsoon-heat":
             case "feels-like":
-                return value(Math.round(current.apparent_temperature), "°C feels-like temperature");
+                return Number.isFinite(current.apparent_temperature) ? value(Math.round(current.apparent_temperature), "°C feels-like temperature") : null;
             case "morning-after-snow":
             case "kashmir-snow":
                 return value(current.temperature_2m, "°C at the forecast point. Check the snow line separately.");

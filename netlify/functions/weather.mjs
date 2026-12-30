@@ -48,14 +48,17 @@ export function normalize(data, lat, lon, now = Date.now()) {
     });
     current.is_day = +(local >= daily[0].sunrise && local < daily[0].sunset);
     const t = current.temperature_2m;
-    const vapour = current.relative_humidity/100 * 6.105 * Math.exp(17.27*t/(237.7+t));
+    const vapour = current.relative_humidity_2m/100 * 6.105 * Math.exp(17.27*t/(237.7+t));
     current.apparent_temperature = t + 0.33*vapour - 0.7*current.wind_speed_10m/3.6 - 4;
     return {current, hourly:columns(points), daily:columns(daily), elevation:data.geometry?.coordinates?.[2]};
 }
 
 async function load(lat, lon, air) {
-    const key = process.env.OPENWEATHER_API_KEY;
-    if (air && !key) throw Error("Air data unavailable");
+    const key = process.env.OPENWEATHER_API_KEY?.trim();
+    if (air && !key) {
+        console.warn("AQI unavailable: OPENWEATHER_API_KEY missing in the Functions environment");
+        throw Error("Air data unavailable");
+    }
     const url = air ? "https://api.openweathermap.org/data/2.5/air_pollution" :
         "https://api.met.no/weatherapi/locationforecast/2.0/complete";
     const query = new URLSearchParams({lat,lon});
@@ -64,7 +67,10 @@ async function load(lat, lon, air) {
         headers: {"User-Agent":"WeatherNest/1.0 https://weathernest.live/ updates@weathernest.live"},
         signal:AbortSignal.timeout(7000)
     });
-    if (!response.ok) throw Error("Provider unavailable");
+    if (!response.ok) {
+        if (air) console.warn("OpenWeather AQI HTTP status", response.status);
+        throw Error("Provider unavailable");
+    }
     const data = await response.json();
     if (!air) return normalize(data,lat,lon);
     const {main,components} = data.list[0];

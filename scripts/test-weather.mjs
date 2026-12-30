@@ -17,6 +17,7 @@ test("IST midnight, wind conversion, daylight and hourly snow",()=>{
     const result = normalize(sample,34.1,74.8,now);
     assert.equal(result.current.time,"2026-12-30T14:30");
     assert.equal(result.current.wind_speed_10m,18);
+    assert.equal(Math.round(result.current.apparent_temperature), -4);
     assert.equal(result.current.weather_code,73);
     assert.equal(result.current.is_day,1);
     assert.equal(result.daily.time.length,7);
