@@ -51,3 +51,29 @@ test("six distinct regional batches and optional air provider",async t=>{
     const air=await (await handler(request)).json();
     assert.equal(air.current.pm2_5,32);
 });
+
+test("dry first hour, rain later, missing and native probability",()=>{
+    const data = structuredClone(sample);
+    const sequence = data.properties.timeseries;
+    sequence[0].data.next_1_hours.details.precipitation_amount = 0;
+    const result = normalize(data,34,75,now);
+    assert.equal(result.current.precipitation,0);
+    assert.equal(result.current.sixHourAmount,2);
+    delete sequence[2].data.next_1_hours;
+    assert.equal(normalize(data,34,75,now).current.sixHourAmount,null);
+    sequence[0].data.next_6_hours = {details:{probability_of_precipitation:65}};
+    assert.equal(normalize(data,34,75,now).current.sixHourChance,65);
+});
+
+test("OpenWeather fractions are converted to percentages, outages leave MET available",async t=>{
+    t.mock.method(Date,"now",()=>now);
+    process.env.OPENWEATHER_API_KEY="test";
+    let ok=true;
+    t.mock.method(globalThis,"fetch",async url=>url.includes("openweathermap")
+        ? Response.json({list:[{dt:now/1000+3600,pop:0.72}]},{status:ok?200:503})
+        : Response.json(sample));
+    const req = new Request("https://example.org/?latitude=34&longitude=75");
+    assert.equal((await (await handler(req)).json()).current.openWeatherChance.percent,72);
+    ok=false;
+    assert.equal((await (await handler(req)).json()).current.precipitation,0.4);
+});

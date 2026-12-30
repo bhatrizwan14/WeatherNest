@@ -31,6 +31,9 @@ export function normalize(data, lat, lon, now = Date.now()) {
             weather_code: code(period?.summary?.symbol_code),
             relative_humidity_2m: d.relative_humidity, wind_speed_10m: d.wind_speed * 3.6,
             wind_gusts_10m: d.wind_speed_of_gust * 3.6, pressure_msl: d.air_pressure_at_sea_level,
+            sixHourAmount: data.next_6_hours?.details?.precipitation_amount ?? null,
+            sixHourChance: data.next_6_hours?.details?.probability_of_precipitation ?? null,
+            hourChance: data.next_1_hours?.details?.probability_of_precipitation ?? null,
             precipitation: data.next_1_hours?.details?.precipitation_amount ?? null,
             uv_index: d.ultraviolet_index_clear_sky ?? null
         };
@@ -46,6 +49,13 @@ export function normalize(data, lat, lon, now = Date.now()) {
             temperature_2m_max:Math.max(...temps), weather_code:rows.find(p => p.time >= day+"T12")?.weather_code ?? rows.at(-1).weather_code,
             wind_speed_10m_max:Math.max(...rows.map(p => p.wind_speed_10m))};
     });
+    const start = points.findIndex(p => p.time === current.time);
+    const six = points.slice(start, start + 6);
+    if (!Number.isFinite(current.sixHourAmount) && six.length === 6 &&
+        six.every((p,i) => Number.isFinite(p.precipitation) &&
+            Date.parse(p.time+"Z") === Date.parse(current.time+"Z") + i*hour)) {
+        current.sixHourAmount = six.reduce((total,p) => total + p.precipitation, 0);
+    }
     current.is_day = +(local >= daily[0].sunrise && local < daily[0].sunset);
     const t = current.temperature_2m;
     const vapour = current.relative_humidity_2m/100 * 6.105 * Math.exp(17.27*t/(237.7+t));
@@ -89,6 +99,22 @@ async function summary(group) {
     return rows.filter(r => r.status === "fulfilled").map(r => r.value);
 }
 
+// OpenWeather publishes probability as a fraction for three-hour periods.
+async function optionalChance(lat, lon) {
+    const appid = process.env.OPENWEATHER_API_KEY?.trim();
+    if (!appid) return null;
+    const query = new URLSearchParams({lat,lon,appid,cnt:2});
+    try {
+        const response = await fetch("https://api.openweathermap.org/data/2.5/forecast?"+query,
+            {signal:AbortSignal.timeout(2500)});
+        if (!response.ok) return null;
+        const now = Date.now();
+        const entry = (await response.json()).list.find(p => p.dt*1000 > now && p.dt*1000 <= now+3*hour);
+        if (!Number.isFinite(entry?.pop) || entry.pop < 0 || entry.pop > 1) return null;
+        return {percent:Math.round(entry.pop*100), end:ist(entry.dt*1000)};
+    } catch { return null; }
+}
+
 export default async function handler(request) {
     const q = new URL(request.url).searchParams;
     if (q.has("group")) {
@@ -103,7 +129,9 @@ export default async function handler(request) {
     const lon = Number(Number(q.get("longitude")).toFixed(3));
     if (!(lat>=6 && lat<=38 && lon>=68 && lon<=98)) return new Response(null,{status:400});
     try {
-        const data = await load(lat,lon,q.get("air")==="1");
+        const air = q.get("air")==="1";
+        const [data,chance] = await Promise.all([load(lat,lon,air), air ? null : optionalChance(lat,lon)]);
+        if (chance) data.current.openWeatherChance = chance;
         return Response.json(data,{headers:{
             "Cache-Control":"public, max-age=300",
             "Netlify-CDN-Cache-Control":"public, durable, s-maxage=1800, stale-while-revalidate=120",

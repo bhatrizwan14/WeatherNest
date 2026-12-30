@@ -98,7 +98,21 @@ function formatValue(value, unit) {
 }
 
 function rainAmount(mm) {
-    return Number.isFinite(mm) ? mm.toFixed(1) + " mm" : "—";
+    if (!Number.isFinite(mm) || mm < 0) return "—";
+    return mm > 0 && mm < 0.1 ? "<0.1 mm" : mm.toFixed(1) + " mm";
+}
+
+function precipitationReading(current) {
+    for (const [period, percent] of [["6h", current.sixHourChance], ["1h", current.hourChance]]) {
+        if (Number.isFinite(percent) && percent >= 0 && percent <= 100)
+            return [period + " chance", Math.round(percent) + "%", "MET Norway"];
+    }
+    const chance = current.openWeatherChance;
+    if (chance && Date.parse(chance.end + "+05:30") > Date.now())
+        return ["3h chance", chance.percent + "%", "OpenWeather · period ending " + chance.end.slice(11) + " IST"];
+    if (Number.isFinite(current.sixHourAmount))
+        return ["6h precip.", rainAmount(current.sixHourAmount), "MET Norway"];
+    return ["1h precip.", rainAmount(current.precipitation), "MET Norway"];
 }
 
 function weatherIcon(icon) {
@@ -209,7 +223,11 @@ function renderWeather({ current, elevation, hourly = {}, daily = {} }) {
     setText("feels-like", "Feels like " + formatValue(current.apparent_temperature, "°C"));
     setText("humidity", formatValue(current.relative_humidity_2m, "%"));
     setText("wind", formatValue(current.wind_speed_10m, " km/h"));
-    setText("precipitation", rainAmount(hourly.precipitation?.[hourIndex]));
+    const [label, value, source] = precipitationReading(current);
+    const reading = document.getElementById("precipitation");
+    reading.previousElementSibling.textContent = label;
+    reading.textContent = value;
+    reading.parentElement.title = source;
     setText("sunrise", formatForecastDate(daily.sunrise?.[todayIndex], forecastClock));
     setText("sunset", formatForecastDate(daily.sunset?.[todayIndex], forecastClock));
     document.getElementById("main-weather-icon").innerHTML = weatherIcon(icon);

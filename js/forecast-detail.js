@@ -168,8 +168,11 @@ function renderForecastDetail(view, at, { current, hourly, daily, today, hourInd
             ]);
             break;
         case "precipitation":
-            showReadings("Hourly precipitation includes the liquid equivalent of snow.", [
-                ["Next hour", rainAmount(current.precipitation)],
+            const [label, value, source] = precipitationReading(current);
+            showReadings("Amounts include rain and the water equivalent of snow. A dry hour can be followed by rain. MET Norway periods start at " + current.time.slice(11) + " IST.", [
+                ...(label.includes("chance") ? [[label + " · " + source, value]] : []),
+                ["One hour", rainAmount(current.precipitation)],
+                ["Six hours", rainAmount(current.sixHourAmount)],
                 ["Conditions", conditionAt(current.weather_code)]
             ]);
             break;
