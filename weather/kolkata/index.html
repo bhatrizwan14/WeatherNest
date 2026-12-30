@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kolkata weather today and 7-day forecast | WeatherNest</title>
+    <meta name="description" content="Hourly weather and the week ahead in Kolkata, West Bengal. Pre-monsoon squalls and river crossings.">
+    <meta name="theme-color" content="#0b1017">
+    <link rel="canonical" href="https://weathernest.live/weather/kolkata/">
+    <link rel="icon" href="/assets/favicon/weathernest.ico">
+    <link rel="apple-touch-icon" href="/assets/favicon/apple-touch-icon.png">
+    <link rel="manifest" href="/assets/favicon/site.webmanifest">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <script defer src="/js/locations.js"></script>
+    <script defer src="/js/destinations.js"></script>
+    <script defer src="/js/locality-search.js"></script>
+    <script defer src="/js/script.js"></script>
+    <script defer src="/js/forecast-detail.js"></script>
+    <script defer src="/js/dashboard.js"></script>
+    <script defer src="/js/journal.js"></script>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5017917416419631" crossorigin="anonymous"></script>
+    <meta property="og:title" content="Kolkata weather today and 7-day forecast | WeatherNest">
+    <meta property="og:description" content="Hourly weather and the week ahead in Kolkata, West Bengal. Pre-monsoon squalls and river crossings.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://weathernest.live/weather/kolkata/">
+    <meta property="og:image" content="https://weathernest.live/assets/favicon/android-chrome-512x512.png">
+    <meta name="twitter:card" content="summary">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "url": "https://weathernest.live/weather/kolkata/", "name": "Kolkata weather", "about": {"@type": "City", "name": "Kolkata", "geo": {"@type": "GeoCoordinates", "latitude": 22.5726, "longitude": 88.3639}}}</script>
+</head>
+<body class="weather-home">
+    <header class="site-header">
+        <div class="wrap site-header-inner">
+            <a class="brand" href="/">WeatherNest</a>
+            <nav aria-label="Main navigation">
+                <a data-view="" href="/">Local forecast</a>
+                <a data-view="air-quality" href="/weather/jammu-and-kashmir/air-quality/">Air quality</a>
+                <a href="/guides/">Weather journal</a>
+                <a href="/tools/">Tools</a>
+            </nav>
+            <p class="clock" id="live-time">IST</p>
+        </div>
+    </header>
+
+    <main>
+        <div class="weather-stage" id="today">
+            <div class="wrap stage-inner">
+                <section class="location-picker" aria-label="Choose a weather location">
+                    <div class="location-fields">
+                        <form id="city-search" role="search">
+                            <label class="sr-only" for="city-query">Find a forecast</label>
+                            <div class="search-fields">
+                                <button type="submit" aria-label="Search">
+                                    <svg class="icon" aria-hidden="true"><use href="/assets/weather-icons.svg#search"></use></svg>
+                                </button>
+                                <input id="city-query" type="search" placeholder="Search a locality, city or district" autocomplete="off" aria-controls="search-results">
+                            </div>
+                            <p id="search-status" role="status"></p>
+                            <ul id="search-results" aria-label="Matching locations" hidden></ul>
+                        </form>
+                        <div class="location-action">
+                            <button class="use-location" id="use-location" type="button" aria-describedby="location-note">
+                                <svg class="icon" aria-hidden="true"><use href="/assets/weather-icons.svg#locate-fixed"></use></svg>
+                                Use my location
+                            </button>
+                            <p id="location-note" class="sr-only">Uses an approximate location for weather and checks nearby neighbourhood names on your device.</p>
+                        </div>
+                    </div>
+                    <details id="browse-regions" class="browse-regions">
+                        <summary>Explore India</summary>
+                        <ul id="region-links"></ul>
+                    </details>
+                    <p id="location-status" role="status"></p>
+                </section>
+
+                <div class="stage-heading">
+                    <div>
+                        <p class="stage-date" id="local-date"></p>
+                        <h1 id="current-location">Kolkata</h1>
+                        <p id="current-region" class="location-region">West Bengal</p>
+                    </div>
+                    <div class="refresh-area">
+                        <span id="model-time">MET Norway model</span>
+                        <button id="weather-updated" type="button" aria-label="Refresh weather">↻ Refresh</button>
+                    </div>
+                </div>
+                <p id="weather-status" role="status"></p>
+
+                <section class="hero-overview" aria-label="Local weather at a glance">
+                    <div class="hero-reading">
+                        <div class="weather-icon" id="main-weather-icon"></div>
+                        <div>
+                            <p id="temperature" class="temperature">—</p>
+                            <p id="condition" class="condition">Loading weather…</p>
+                            <a data-view="current" id="feels-like" class="muted">Feels like —</a>
+                        </div>
+                    </div>
+                    <div class="glance">
+                        <a data-view="current" class="glance-item">
+                            <span>Remaining high / low</span><strong id="today-range">—</strong>
+                        </a>
+                        <a data-view="precipitation" class="glance-item">
+                            <span>Next hour</span><strong id="precipitation">—</strong>
+                        </a>
+                        <a data-view="wind" class="glance-item">
+                            <span>Wind</span><strong id="wind">—</strong>
+                        </a>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <div class="wrap dashboard">
+            <nav class="forecast-jump" aria-label="Forecast sections">
+                <a href="#hourly">Next 12 hours</a>
+                <a href="#weekly">7-day outlook</a>
+                <a href="#conditions">Local conditions</a>
+                <a href="#journal">Weather journal</a>
+            </nav>
+            <div class="forecast-grid">
+                <section class="forecast-surface" id="hourly">
+                    <div class="section-heading">
+                        <h2>Next 12 hours</h2>
+                        <a data-view="hourly">Full hourly forecast <span class="link-arrow" aria-hidden="true"></span></a>
+                    </div>
+                    <div class="hourly-scroll" id="hourly-forecast" tabindex="0" aria-label="Hourly temperatures and precipitation"></div>
+                </section>
+                <section class="forecast-surface" id="weekly">
+                    <div class="section-heading">
+                        <h2>7-day outlook</h2>
+                        <a data-view="weekly">All days <span class="link-arrow" aria-hidden="true"></span></a>
+                    </div>
+                    <div id="weekly-forecast" aria-label="Daily temperature ranges"></div>
+                </section>
+            </div>
+
+            <section class="conditions-section" id="conditions" aria-labelledby="conditions-title">
+                <div class="section-heading"><h2 id="conditions-title">Local conditions</h2></div>
+                <div class="reading-grid">
+                    <article class="reading-card air-card">
+                        <h3><a data-view="air-quality">Air quality <span class="link-arrow" aria-hidden="true"></span></a></h3>
+                        <p id="aqi-number" class="reading-value">—</p>
+                        <p id="aqi-label" class="reading-caption">OpenWeather</p>
+                        <a href="https://airquality.cpcb.gov.in/AQI_India/">Check India’s CPCB dashboard</a>
+                    </article>
+                    <article class="reading-card daylight-card">
+                        <h3><a data-view="daylight">Daylight <span class="link-arrow" aria-hidden="true"></span></a></h3>
+                        <div aria-hidden="true" class="daylight-arc"><span id="sun-marker" hidden></span></div>
+                        <dl class="daylight-hours">
+                            <div><dt>Sunrise</dt><dd id="sunrise">—</dd></div>
+                            <div><dt>Sunset</dt><dd id="sunset">—</dd></div>
+                        </dl>
+                    </article>
+                    <article class="reading-card">
+                        <h3>More readings</h3>
+                        <dl class="measurements">
+                            <div><dt><a data-view="humidity">Humidity</a></dt><dd id="humidity">—</dd></div>
+                            <div><dt><a data-view="current">Sea-level pressure</a></dt><dd id="pressure">—</dd></div>
+                            <div><dt>Grid elevation</dt><dd id="elevation">—</dd></div>
+                        </dl>
+                    </article>
+                </div>
+            </section>
+
+            <section class="journal" id="journal" aria-labelledby="journal-title">
+                <div class="section-heading">
+                    <h2 id="journal-title">Weather journal</h2>
+                    <a href="/guides/">Browse all guides <span class="link-arrow" aria-hidden="true"></span></a>
+                </div>
+                <section class="weather-update" hidden aria-label="Weather update"></section>
+                <div class="journal-grid">
+                    <article class="brief-card">
+                        <p><a data-view="brief">Local forecast brief <span class="link-arrow" aria-hidden="true"></span></a></p>
+                        <h3 id="brief-heading">Today’s local forecast</h3>
+                        <p id="brief-text">The brief will appear when forecast data arrives.</p>
+                        <p id="brief-time"></p>
+                    </article>
+                    <div class="story-list" id="featured-stories"></div>
+                </div>
+            </section>
+
+            <section class="city-guide">
+                <article id="city-notes">
+                    <h2>Pre-monsoon squalls and river crossings</h2>
+                    <p>A Kalbaisakhi squall can bring a sharp wind shift before heavy rain reaches the Hooghly. An hourly average can hide a short burst of strong wind. Check ferry notices and warnings before leaving the riverbank.</p><p>During humid monsoon spells, allow extra time on routes that pass through low streets. Compare the previous few hours of reported rainfall with the next forecast period before assuming drainage has caught up.</p>
+                    <p><a href="/guides/wind-gusts/">Read the related WeatherNest guide</a> · <a href="https://mausam.imd.gov.in/">Check official warnings</a></p>
+                </article>
+                <h2>City weather guides</h2>
+                <nav aria-label="City weather guides"><a href="/weather/srinagar/">Srinagar</a><a href="/weather/gulmarg/">Gulmarg</a><a href="/weather/pahalgam/">Pahalgam</a><a href="/weather/new-delhi/">New Delhi</a><a href="/weather/mumbai/">Mumbai</a><a href="/weather/chennai/">Chennai</a><a href="/weather/bengaluru/">Bengaluru</a><a href="/weather/kolkata/">Kolkata</a></nav>
+            </section>
+
+            <section class="newsletter" aria-labelledby="newsletter-title">
+                <div>
+                    <p>Coming soon</p>
+                    <h2 id="newsletter-title">The WeatherNest newsletter</h2>
+                    <p>Local outlooks and practical guides for the season ahead.</p>
+                </div>
+                <a href="mailto:updates@weathernest.live?subject=WeatherNest%20newsletter%20interest">Let us know you’re interested <span class="link-arrow" aria-hidden="true"></span></a>
+            </section>
+        </div>
+
+        <section id="forecast-detail" class="wrap panel forecast-detail" hidden aria-labelledby="detail-title">
+            <a data-view="" class="back-forecast">← Back to local forecast</a>
+            <h2 id="detail-title"></h2>
+            <p id="detail-summary" class="muted" role="status"></p>
+            <div id="detail-content"></div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a class="brand" href="/">WeatherNest</a>
+                    <p>Local weather and air quality across India, with guides for planning around both.</p>
+                </div>
+                <nav aria-label="Explore WeatherNest"><h2>Explore</h2><a href="/">Local forecast</a><a data-view="air-quality">Air quality</a><a href="/guides/">Weather journal</a><a href="/tools/">Tools</a></nav>
+                <nav aria-label="About WeatherNest"><h2>WeatherNest</h2><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/data-sources/">Data sources</a><a href="/disclaimer/">Disclaimer</a></nav>
+                <nav aria-label="Policies"><h2>Policies</h2><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/editorial/">Editorial policy</a><a href="/privacy/#advertising">Privacy choices</a></nav>
+            </div>
+            <div class="footer-meta">
+                <p>Forecasts by <a href="https://www.met.no/en">MET Norway</a> · Air quality by <a href="https://openweathermap.org/">OpenWeather</a> · Location sources listed on <a href="/data-sources/">Data sources</a></p>
+                <p>Published by WeatherNest · <a href="https://www.instagram.com/rizwan_bhat17">Instagram</a> · <a href="https://t.me/Rizwan_bhat">Telegram</a></p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

@@ -11,6 +11,13 @@
     <link rel="stylesheet" href="/css/style.css">
 
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5017917416419631" crossorigin="anonymous"></script>
+    <script defer src="/js/consent.js"></script>
+    <meta property="og:title" content="Privacy policy | WeatherNest">
+    <meta property="og:description" content="How WeatherNest processes the information needed to show your forecast.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://weathernest.live/privacy/">
+    <meta property="og:image" content="https://weathernest.live/assets/favicon/android-chrome-512x512.png">
+    <meta name="twitter:card" content="summary">
 </head>
 <body>
 <header class="masthead">
@@ -22,16 +29,20 @@
 <main class="wrap content-page">
     <h1>Privacy policy</h1>
     <p class="page-intro">How WeatherNest processes the information needed to show your forecast.</p>
-    <article class="panel reading-page">
-        <h2>Location and search</h2><p>If you choose Use my location, your browser asks permission. The site can compare your position with a local list of neighbourhood points on your device. It rounds latitude and longitude to two decimal places before sending them to BigDataCloud for a place name. It sends forecast coordinates to Open-Meteo and puts them in some forecast URLs, so those coordinates may appear in your browser history or in a link you share. The journal keeps your selected place and forecast coordinates in this tab’s session storage to show local weather on guides. Your search text can be sent to Open-Meteo for matching places.</p>
-        <h2>Hosting and third-party services</h2><p>Netlify hosts the site. Requests to our hosting, font, icon and data providers can expose IP addresses and normal connection information to those providers. WeatherNest does not currently offer a newsletter signup form.</p>
-        <h2>Google AdSense</h2><p>WeatherNest loads Google AdSense. Google and its partners may collect your IP address, page URL and device information and use cookies to serve and measure ads. They may personalize ads based on visits to this and other sites. Learn <a href="https://policies.google.com/technologies/partner-sites">how Google uses data</a> or manage personalized ads in <a href="https://myadcenter.google.com/">My Ad Center</a>.</p>
-        <h2>Contact</h2><p>If you email us, we receive your message and reply address. Contact <a href="mailto:updates@weathernest.live">updates@weathernest.live</a> with privacy questions.</p></article>
+    <article class="panel reading-page"><h2 id="advertising">Your advertising choices</h2>
+<p>If Google offers a consent message in your region, you can accept, decline or manage the purposes shown. To revisit a previous choice, use the button below. Blocking advertising cookies does not prevent you from reading forecasts.</p>
+<button type="button" id="privacy-choices">Manage advertising choices</button>
+<p role="status" id="privacy-status"></p>
+<h2>Location and search</h2><p>You can search without granting GPS permission. Place searches run against files downloaded to your device. If you request your location, rounded coordinates are sent to BigDataCloud for a place name. The selected place and coordinates can appear in forecast URLs, browser history, shared links and hosting logs. Avoid sharing a forecast link if it reveals a private location.</p>
+<p>WeatherNest stores your last selected place and a two-hour national summary in this tab’s session storage. Clear site data to remove them. Revoke location access in your browser settings at any time.</p>
+<h2>Forecast providers</h2><p>Our Netlify function sends coordinates rounded to three decimal places to MET Norway for forecasts and, when configured, OpenWeather for pollution estimates. Responses may be cached to reduce requests. Google Fonts and hosting providers receive normal connection information including IP addresses.</p>
+<h2>Google AdSense</h2><p>Google and its partners may use cookies, device identifiers, IP addresses and the page URL to provide, measure and protect ads. Personalized ads may reflect visits to this and other sites. Even non-personalized advertising can use storage for frequency controls and fraud prevention. See <a href="https://policies.google.com/technologies/partner-sites">Google’s partner site policy</a> and <a href="https://myadcenter.google.com/">My Ad Center</a>.</p>
+<h2>Contact and privacy requests</h2><p>Email <a href="mailto:updates@weathernest.live">updates@weathernest.live</a> about access, correction, deletion, objections or consent withdrawal. We use correspondence to respond to your request. The newsletter interest link opens your email app and does not automatically subscribe you.</p></article>
 </main>
 <footer class="wrap footer">
     <nav aria-label="Site information">
         <a href="/about/">About</a><a href="/contact/">Contact</a><a href="/data-sources/">Data sources</a>
-        <a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/disclaimer/">Disclaimer</a>
+        <a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/editorial/">Editorial policy</a><a href="/privacy/#advertising">Privacy choices</a><a href="/disclaimer/">Disclaimer</a>
     </nav>
 </footer>
 </body>

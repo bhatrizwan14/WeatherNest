@@ -8,7 +8,7 @@ const forecastViews = {
     humidity: "Humidity",
     wind: "Wind and gusts",
     precipitation: "Precipitation",
-    daylight: "Daylight and UV index",
+    daylight: "Daylight",
     brief: "Local forecast brief"
 };
 
@@ -42,6 +42,7 @@ function showReadings(summary, readings) {
     const list = document.createElement("dl");
     list.className = "reading-list";
     for (const [label, value] of readings) {
+        if (value === "—") continue;
         const group = document.createElement("div");
         const title = document.createElement("dt");
         title.textContent = label;
@@ -77,9 +78,9 @@ function conditionAt(code) {
 }
 
 function renderAirQualityDetail(aqi, current) {
-    const summary = "Open-Meteo’s modeled US AQI and pollutant estimates. India’s CPCB AQI uses a different scale.";
+    const summary = !Number.isFinite(aqi) ? "No local estimate available. Check the CPCB dashboard below." : "OpenWeather estimates use a 1–5 scale from good to very poor. India’s CPCB AQI uses a different scale.";
     showReadings(summary, [
-        ["US AQI", formatValue(aqi, "")],
+        ["OpenWeather index (1–5)", formatValue(aqi, "")],
         ["PM₂.₅", formatValue(current.pm2_5, " µg/m³")],
         ["PM₁₀", formatValue(current.pm10, " µg/m³")],
         ["Nitrogen dioxide", formatValue(current.nitrogen_dioxide, " µg/m³")],
@@ -88,7 +89,10 @@ function renderAirQualityDetail(aqi, current) {
     const guide = document.createElement("a");
     guide.href = "/guides/reading-aqi/";
     guide.textContent = "How to read AQI";
-    detailContent.append(guide);
+    const cpcb = document.createElement("a");
+    cpcb.href = "https://airquality.cpcb.gov.in/AQI_India/";
+    cpcb.textContent = "Check India’s CPCB dashboard";
+    detailContent.append(guide, document.createTextNode(" · "), cpcb);
 }
 
 function renderForecastDetail(view, at, { current, hourly, daily, today, hourIndex, todayIndex }) {
@@ -126,7 +130,6 @@ function renderForecastDetail(view, at, { current, hourly, daily, today, hourInd
     const daylight = [
         ["Sunrise", formatForecastDate(daily.sunrise?.[targetDay], forecastClock)],
         ["Sunset", formatForecastDate(daily.sunset?.[targetDay], forecastClock)],
-        ["Daily maximum UV index", formatValue(daily.uv_index_max?.[targetDay], "")]
     ];
     switch (view) {
         case "brief":
@@ -136,10 +139,9 @@ function renderForecastDetail(view, at, { current, hourly, daily, today, hourInd
             showReadings(formatForecastDate(time, forecastDay) + ", " + formatForecastDate(time, forecastClock) + " IST", [
                 ["Conditions", conditionAt(hourly.weather_code?.[targetHour])],
                 ["Temperature", formatValue(hourly.temperature_2m?.[targetHour], "°C")],
-                ["Precipitation chance", formatValue(hourly.precipitation_probability?.[targetHour], "%")],
+                ["Precipitation", rainAmount(hourly.precipitation?.[targetHour])],
                 ["Humidity", formatValue(hourly.relative_humidity_2m?.[targetHour], "%")],
                 ["Wind speed", formatValue(hourly.wind_speed_10m?.[targetHour], " km/h")],
-                ["UV index", formatValue(hourly.uv_index?.[targetHour], "")]
             ]);
             break;
         case "day":
@@ -147,9 +149,6 @@ function renderForecastDetail(view, at, { current, hourly, daily, today, hourInd
                 ["Conditions", conditionAt(daily.weather_code?.[targetDay])],
                 ["High", formatValue(daily.temperature_2m_max?.[targetDay], "°C")],
                 ["Low", formatValue(daily.temperature_2m_min?.[targetDay], "°C")],
-                ["Peak hourly precipitation chance", formatValue(daily.precipitation_probability_max?.[targetDay], "%")],
-                ["Total precipitation", formatValue(daily.precipitation_sum?.[targetDay], " mm")],
-                ["Forecast snowfall", formatValue(daily.snowfall_sum?.[targetDay], " cm")],
                 ["Maximum wind speed", formatValue(daily.wind_speed_10m_max?.[targetDay], " km/h")],
                 ...daylight
             ]);
@@ -169,24 +168,20 @@ function renderForecastDetail(view, at, { current, hourly, daily, today, hourInd
             ]);
             break;
         case "precipitation":
-            showReadings("Chance is a probability. Precipitation and snowfall totals describe expected amounts.", [
-                ["Current-hour chance", formatValue(hourly.precipitation_probability?.[hourIndex], "%")],
-                ["Today’s peak hourly chance", formatValue(daily.precipitation_probability_max?.[targetDay], "%")],
-                ["Today’s precipitation", formatValue(daily.precipitation_sum?.[targetDay], " mm")],
-                ["Today’s snowfall", formatValue(daily.snowfall_sum?.[targetDay], " cm")]
+            showReadings("Hourly precipitation includes the liquid equivalent of snow.", [
+                ["Next hour", rainAmount(current.precipitation)],
+                ["Conditions", conditionAt(current.weather_code)]
             ]);
             break;
         case "daylight":
             showReadings(dayLabel + " · Times are in IST.", daylight);
             break;
         default: {
-            const visibility = hourly.visibility?.[hourIndex];
             showReadings("Modeled conditions at " + formatForecastDate(current.time, forecastClock) + " IST.", [
                 ["Conditions", conditionAt(current.weather_code)],
                 ["Temperature", formatValue(current.temperature_2m, "°C")],
                 ["Feels like", formatValue(current.apparent_temperature, "°C")],
-                ["Surface pressure", formatValue(current.surface_pressure, " hPa")],
-                ["Visibility", Number.isFinite(visibility) ? (visibility / 1000).toFixed(1) + " km" : "—"]
+                ["Sea-level pressure", formatValue(current.pressure_msl, " hPa")],
             ]);
         }
     }

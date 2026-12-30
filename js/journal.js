@@ -4,7 +4,7 @@
     const guide = location.pathname.startsWith("/guides/");
     if (!panel || (!guide && typeof requestedView !== "undefined" && requestedView)) return;
     const interval = 2 * 60 * 60 * 1000;
-    const endpoint = "https://api.open-meteo.com/v1/forecast?";
+    const endpoint = "/.netlify/functions/weather?";
     const read = key => {
         try { return JSON.parse(sessionStorage.getItem(key)); } catch { return null; }
     };
@@ -30,94 +30,69 @@
             case "coastal-cyclone":
             case "thunderstorm-plans":
             case "wind-gusts":
-                return value(current.wind_gusts_10m, " km/h gusts");
+                return value(Math.round(current.wind_speed_10m), " km/h sustained wind");
             case "humidity-comfort":
             case "heat-index":
                 return value(current.relative_humidity_2m, "% relative humidity");
             case "pre-monsoon-heat":
             case "feels-like":
-                return value(current.apparent_temperature, "°C feels-like temperature");
+                return value(Math.round(current.apparent_temperature), "°C feels-like temperature");
             case "morning-after-snow":
             case "kashmir-snow":
-                return value(daily?.snowfall_sum?.[0], " cm of snow forecast today");
+                return value(current.temperature_2m, "°C at the forecast point. Check the snow line separately.");
             case "rain-probability":
             case "monsoon-travel":
             case "rain-forecast-windows": {
-                const chances = hourly?.precipitation_probability?.filter(Number.isFinite) || [];
-                return chances.length ? value(Math.max(...chances), "% peak hourly precipitation chance over the next few hours") : null;
+                const amounts = hourly.precipitation.slice(hourly.time.indexOf(current.time), hourly.time.indexOf(current.time) + 4).filter(Number.isFinite);
+                return amounts.length ? value(Math.max(...amounts), " mm peak hourly precipitation in the next few hours") : null;
             }
             case "uv-index":
-                return value(hourly?.uv_index?.[0], " UV index");
+                return value(current.uv_index, " clear-sky UV index");
             case "winter-fog-travel":
-                return value(hourly?.visibility?.[0], " m visibility");
+                return value(current.relative_humidity_2m, "% humidity. Check road visibility separately.");
             case "mountain-altitude":
+            case "why-temperatures-differ":
                 return value(row.elevation, " m forecast elevation");
             default:
                 return null;
         }
     }
 
-    async function forecast(places, model = "best_match") {
-        const query = new URLSearchParams({
-            latitude: places.map(p => p.latitude).join(","),
-            longitude: places.map(p => p.longitude).join(","),
-            current: "temperature_2m,precipitation",
-            ...(places.length === 1 ? {
-                current: "temperature_2m,precipitation,wind_gusts_10m,relative_humidity_2m,apparent_temperature",
-                hourly: "temperature_2m,precipitation_probability,visibility,uv_index", forecast_hours: 4,
-                daily: "sunrise,sunset,snowfall_sum", forecast_days: 1
-            } : {}),
-            timezone: "Asia/Kolkata", models: model
-        });
-        const response = await fetch(endpoint + query, { signal: AbortSignal.timeout(10000) });
-        if (!response.ok) throw Error("Forecast unavailable");
-        const rows = [await response.json()].flat();
-        return places.map((place, i) => {
-            const current = rows[i]?.current;
-            if (!current?.time || !Number.isFinite(current.temperature_2m)) return null;
-            return { ...place, detail: places.length === 1 ? topicReading(rows[i]) : null, time: current.time, temp: current.temperature_2m,
-                later: rows[i].hourly?.temperature_2m?.[3], laterTime: rows[i].hourly?.time?.[3],
-                wet: current.precipitation > 0 };
-        }).filter(Boolean);
+    async function load(query) {
+        const response = await fetch(endpoint + new URLSearchParams(query), {signal:AbortSignal.timeout(15000)});
+        if (!response.ok) throw Error("Weather unavailable");
+        return response.json();
     }
 
     async function national() {
-        const cached = read("indiaJournalV1");
+        const cached = read("indiaJournalMET1");
         if (cached?.rows?.length && Date.now() - cached.at < interval) return cached;
-        const rows = await forecast(indiaLocations);
+        const rows = [];
+        for (let group = 0; group < 6; group++) {
+            const batch = await load({group}).catch(() => []);
+            rows.push(...batch.map(p => ({...indiaLocations[p.i], ...p})));
+        }
         if (!rows.length) throw Error("No readings");
         const snapshot = { rows, at: Date.now() };
-        try { sessionStorage.setItem("indiaJournalV1", JSON.stringify(snapshot)); } catch {}
+        try { sessionStorage.setItem("indiaJournalMET1", JSON.stringify(snapshot)); } catch {}
         return snapshot;
     }
 
     async function local() {
         const centre = indiaLocations.find(p => p.name === "Srinagar");
         const place = read("journalPlace") || centre;
-        const km = Math.hypot((place.latitude - centre.latitude) * 111, (place.longitude - centre.longitude) * 92);
+        const { latitude, longitude } = place;
+        const row = await load({latitude, longitude});
+        const {current, hourly} = row;
+        const index = hourly.time.indexOf(current.time);
+        const point = {...place, temp:current.temperature_2m, time:current.time,
+            wet:current.precipitation > 0, later:hourly.temperature_2m[index+3],
+            laterTime:hourly.time[index+3], detail:topicReading(row)};
         const topic = location.pathname.split("/")[2];
-        const compare = topic === "why-temperatures-differ";
-        const needDefault = km > 10 || compare || ["uv-index", "winter-fog-travel"].includes(topic);
-        const [standard, alternate] = await Promise.all([
-            needDefault ? forecast([place]).catch(() => []) : [],
-            km <= 10 || compare ? forecast([place], "ecmwf_ifs025").catch(() => []) : []
-        ]);
-        const point = (km <= 10 ? alternate[0] : standard[0]) ||
-            standard[0] || (!needDefault && (await forecast([place]))[0]);
-        if (!point) return null;
-        if (standard[0]?.detail) point.detail = standard[0].detail;
-        if (compare && standard[0] && alternate[0] && standard[0].time === alternate[0].time) {
-            point.detail = "Best Match " + standard[0].temp + "°C · ECMWF IFS 0.25° " + alternate[0].temp + "°C";
-        }
         if (topic === "reading-aqi") {
-            const query = new URLSearchParams({
-                latitude: place.latitude, longitude: place.longitude, current: "us_aqi"
-            });
             try {
-                const response = await fetch("https://air-quality-api.open-meteo.com/v1/air-quality?" + query,
-                    { signal: AbortSignal.timeout(8000) });
-                const aqi = response.ok ? (await response.json()).current?.us_aqi : null;
-                if (Number.isFinite(aqi)) point.detail = "US AQI · " + aqi;
+                const air = await load({latitude, longitude, air:1});
+                point.detail = "OpenWeather air index · " + air.current.index + "/5";
             } catch { /* Keep the local weather when air quality is unavailable. */ }
         }
         return point;
@@ -159,7 +134,7 @@
             const list = element("ul", "");
             for (const p of rows) list.append(element("li", p.region + " · " + p.name + " · " + degrees(p.temp) + (p.wet ? " · precipitation" : "")));
             details.append(element("summary", "States and union territories (" + rows.length + "/" + indiaLocations.length + ")"), list);
-            fragment.append(details, element("small", "Open-Meteo Best Match · " + stamp(rows[0].time) + " · One point per region, not a regional average. Updates every two hours."));
+            fragment.append(details, element("small", "MET Norway · " + stamp(rows[0].time) + " · One point per region, not a regional average. Updates every two hours."));
             next = at + interval;
         } else {
             fragment.append(element("p", "India weather is unavailable. Retrying in five minutes."));

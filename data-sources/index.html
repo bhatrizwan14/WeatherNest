@@ -11,6 +11,12 @@
     <link rel="stylesheet" href="/css/style.css">
 
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5017917416419631" crossorigin="anonymous"></script>
+    <meta property="og:title" content="Data sources | WeatherNest">
+    <meta property="og:description" content="The forecast and location providers used by WeatherNest.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://weathernest.live/data-sources/">
+    <meta property="og:image" content="https://weathernest.live/assets/favicon/android-chrome-512x512.png">
+    <meta name="twitter:card" content="summary">
 </head>
 <body>
 <header class="masthead">
@@ -23,15 +29,15 @@
     <h1>Data sources</h1>
     <p class="page-intro">The forecast and location providers used by WeatherNest.</p>
     <article class="panel reading-page">
-        <h2>Weather and air quality</h2><p><a href="https://open-meteo.com/">Open-Meteo</a> supplies modeled forecast and air-quality data. Near Srinagar, WeatherNest uses ECMWF IFS 0.25° for local temperatures when available. The national journal compares one Best Match forecast point per state or union territory. These are estimates, not readings from weather stations. The timestamp refers to the forecast snapshot. WeatherNest displays the US AQI scale. For India’s monitoring data and scale, see the <a href="https://airquality.cpcb.gov.in/AQI_India/">CPCB AQI dashboard</a>.</p>
-        <h2>Place names</h2><p>Search combines preset locations, <a href="https://open-meteo.com/en/docs/geocoding-api">Open-Meteo geocoding</a>, and the neighbourhood sources below. Results marked “Approximate postal location” use post-office coordinates from Deepak Kumar’s <a href="https://www.npmjs.com/package/india-pincode/v/2.5.9">india-pincode dataset, version 2.5.9 (MIT)</a>. Coverage varies by district, and a postal point can represent a wider area.</p>
+        <h2>Weather and air quality</h2><p>Forecasts use <a href="https://api.met.no/weatherapi/locationforecast/2.0/documentation">MET Norway Locationforecast</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. WeatherNest converts units and time zones, maps weather symbols, and computes temperature ranges from available samples. Today covers the remaining forecast. Later days can have six-hour gaps. Local times are IST. Sunrise and sunset are approximate solar calculations. Feels-like values use a shade estimate from temperature, wind and humidity.</p><p>Where available, <a href="https://openweathermap.org/api/air-pollution">OpenWeather</a> supplies pollution estimates on a scale of 1 to 5. For official Indian readings see the <a href="https://airquality.cpcb.gov.in/AQI_India/">CPCB dashboard</a>. For warnings check the <a href="https://mausam.imd.gov.in/">India Meteorological Department</a>.</p>
+        <h2>Place names</h2><p>Search combines preset locations, postal records and the neighbourhood sources below. Results marked “Approximate postal location” use post-office coordinates from Deepak Kumar’s <a href="https://www.npmjs.com/package/india-pincode/v/2.5.9">india-pincode dataset, version 2.5.9 (MIT)</a>. Coverage varies by district, and a postal point can represent a wider area.</p>
         <p>Use my location uses <a href="https://www.bigdatacloud.com/">BigDataCloud</a> to look up a place name from rounded coordinates. When a lookup returns only the main town, WeatherNest can match nearby named areas on the device using <a href="https://www.geonames.org/">GeoNames (CC BY 4.0)</a> and a referenced <a href="https://www.openstreetmap.org/node/1794589156">OpenStreetMap place for Lal Bazar</a> (<a href="https://www.openstreetmap.org/copyright">ODbL</a>).</p>
         <h2>Weather imagery</h2><p>The sky and landscape images illustrate forecast conditions. They are generated artwork.</p></article>
 </main>
 <footer class="wrap footer">
     <nav aria-label="Site information">
         <a href="/about/">About</a><a href="/contact/">Contact</a><a href="/data-sources/">Data sources</a>
-        <a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/disclaimer/">Disclaimer</a>
+        <a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/editorial/">Editorial policy</a><a href="/privacy/#advertising">Privacy choices</a><a href="/disclaimer/">Disclaimer</a>
     </nav>
 </footer>
 </body>

@@ -14,14 +14,14 @@ https://weathernest.live
 
 ## 📖 About
 
-WeatherNest uses Open-Meteo data to show current conditions, hourly forecasts, and a seven-day outlook. Browse forecasts by Indian state or union territory, search for a place, or use browser location to find a nearby forecast.
+WeatherNest uses MET Norway forecasts to show current conditions, hourly forecasts, and a seven-day outlook. Browse forecasts by Indian state or union territory, search for a place, or use browser location to find a nearby forecast.
 
 ---
 
 ## ✨ Features
 
 - Current conditions, hourly forecasts, and a seven-day outlook
-- Air quality, UV index, sunrise, and sunset
+- Optional air quality, a UV planning tool, sunrise, and sunset
 - Locality, district, and city search, with approximate postal locations and browser geolocation
 - A weather journal with seasonal guides and explainers
 - Weather tools for everyday planning
@@ -31,7 +31,7 @@ WeatherNest uses Open-Meteo data to show current conditions, hourly forecasts, a
 ## 🛠️ Built With
 
 - HTML, CSS, and JavaScript
-- Forecast and air-quality data from Open-Meteo
+- MET Norway forecasts and optional OpenWeather air quality via Netlify Functions
 - Static hosting and forecast-route rewrites on Netlify
 
 ---
@@ -59,9 +59,15 @@ Clone the repository:
 git clone https://github.com/bhatrizwan14/WeatherNest.git
 ```
 
-Serve the repository root over HTTP to preview the homepage. To test direct links under `/weather/`, use Netlify Dev so the rewrite in `netlify.toml` is applied.
+Use Netlify Dev from the repository root to serve static pages, forecast rewrites and the weather function. Static-only hosting cannot run the weather function. The MET Norway forecast requires no key. Configure OPENWEATHER_API_KEY only in the Netlify Functions environment for optional air quality and redeploy. Never put a key in client scripts. The earlier Open-Meteo comparison in reports is historical. Its audit script is separate from the deployed application.
 
----
+## Maintenance
+
+- Run `node --test scripts/test-weather.mjs` with Node 22 or later.
+- Run `python3 scripts/build-pages.py` after homepage, destination or page list changes. Commit the updated city pages and sitemap.
+- Check the production endpoint `/.netlify/functions/weather?latitude=34.084&longitude=74.797` for a current timestamp and seven daily points. Add `&air=1` to check the optional pollution service.
+- Monitor Netlify credits, MET Norway's terms and usage limits, and OpenWeather quotas. Regional summaries use six cacheable requests and live guide sections update after two hours while visible.
+- Submit sitemap.xml in Search Console. Google consent messages must be configured and published in AdSense. Test consent refusal and reopening choices before enabling personalized advertising.
 
 ## 👨‍💻 Author
 
@@ -74,15 +80,3 @@ https://github.com/bhatrizwan14
 ## 📄 License
 
 This project is licensed under the MIT License.
-
-## Forecast coverage audit
-
-Run `python3 scripts/audit-weather.py > /tmp/weather.csv` from the repository root with Python 3.10+ and access to Open-Meteo. This makes a multi-location forecast request for each batch of 40 points, with a five-second pause between batches. Check provider quotas before repeating it.
-
-The script checks the local place indexes, skips postal points outside loose regional bounds and compares Open-Meteo Best Match and ECMWF IFS 0.25° at one indexed point per region/district label plus each regional preset. Named district seats take priority where postal data was unreliable. Unspecified groups contain neighbourhoods without a district. The CSV contains the sampled IST hour, both hourly temperatures, and both daily lows and highs in Celsius. These are model comparisons, not station observations or a census of official districts.
-
-## Live journal
-
-The journal requests a snapshot of the 36 preset locations, cached in session storage for two hours. Guide pages use the most recent forecast selection in the tab, defaulting to Srinagar. They refresh while visible and check for missed updates when reopened. Articles remain readable without JavaScript or network access. No scheduled publishing or API keys are required. Monitor Open-Meteo usage as traffic grows, since multi-location requests count toward provider quotas.
-
-[Sample audit for 30 December 2026](reports/forecast-comparison-2026-12-30.csv) · Open-Meteo model estimates at 14:00 IST. Daily extremes and hourly readings can differ by 0.1°C at the displayed precision.

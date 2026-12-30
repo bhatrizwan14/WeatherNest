@@ -184,3 +184,8 @@
     transform-origin: left center;
     transform: rotate(135deg);
 }
+
+.city-guide { margin: 2rem 0; line-height: 1.55; }
+.city-guide nav { display: flex; flex-wrap: wrap; gap: .6rem 1.3rem; }
+.city-guide a { text-decoration: underline; text-underline-offset: .2em; }
+.city-guide p, .city-guide nav { margin-top: .75rem; }

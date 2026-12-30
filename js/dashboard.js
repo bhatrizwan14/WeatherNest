@@ -59,19 +59,14 @@ async function findNearbyNeighborhood(coords, region, city, signal) {
 function buildForecastBrief(current, daily, index, condition) {
     const high = daily.temperature_2m_max?.[index];
     const low = daily.temperature_2m_min?.[index];
-    const snow = daily.snowfall_sum?.[index];
-    const rain = daily.precipitation_probability_max?.[index];
     const wind = daily.wind_speed_10m_max?.[index];
     const range = Number.isFinite(high) && Number.isFinite(low)
-        ? `The day’s forecast ranges from ${formatValue(low, "°C")} to ${formatValue(high, "°C")}.` : "";
+        ? `The remaining forecast ranges from ${formatValue(low, "°C")} to ${formatValue(high, "°C")}.` : "";
     let lead = "The outlook for " + activeLocation.name;
     let signal = Number.isFinite(wind) ? `Peak sustained wind is forecast at ${formatValue(wind, " km/h")}.` : "";
-    if (Number.isFinite(snow) && snow >= 0.1) {
-        lead = "Snow in the forecast for " + activeLocation.name;
-        signal = `The model projects ${snow.toFixed(1)} cm of fresh snow today.`;
-    } else if (Number.isFinite(rain) && rain >= 40) {
-        lead = "Precipitation chances are up in " + activeLocation.name;
-        signal = `The highest hourly precipitation chance today is ${formatValue(rain, "%")}.`;
+    if (current.precipitation > 0) {
+        lead = "Precipitation near " + activeLocation.name;
+        signal = "The forecast for this hour is " + rainAmount(current.precipitation) + " of precipitation.";
     }
     return {
         lead,
@@ -141,7 +136,7 @@ function renderBriefDetail(current, daily, index) {
     body.textContent = brief.summary;
     const source = document.createElement("p");
     source.className = "muted";
-    source.textContent = "This brief updates automatically from the local Open-Meteo forecast.";
+    source.textContent = "This brief updates automatically from the local MET Norway forecast.";
     detailContent.replaceChildren(heading, body, source);
 }
 

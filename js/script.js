@@ -9,7 +9,7 @@ const forecastClock = new Intl.DateTimeFormat("en-IN", {
     timeZone: "UTC", hour: "numeric", minute: "2-digit", hour12: true
 });
 const forecastHour = new Intl.DateTimeFormat("en-IN", {
-    timeZone: "UTC", hour: "numeric", hour12: true
+    timeZone: "UTC", hour: "numeric", minute: "2-digit", hour12: true
 });
 const forecastWeekday = new Intl.DateTimeFormat("en-IN", { timeZone: "UTC", weekday: "short" });
 const forecastDay = new Intl.DateTimeFormat("en-IN", { timeZone: "UTC", day: "numeric", month: "short" });
@@ -79,14 +79,14 @@ function locationLabel({ name, district, region }) {
 }
 
 async function getJSON(endpoint, params, signal) {
-    const url = new URL(endpoint);
+    const url = new URL(endpoint, window.location.origin);
     url.search = new URLSearchParams(params).toString();
     const response = await fetch(url, { signal, cache: "no-store" });
     if (!response.ok) throw new Error(`Request failed (${response.status})`);
     return response.json();
 }
 
-// Open-Meteo returns local times without an offset. Preserve the wall time on devices in other zones.
+// The forecast adapter returns local times without an offset. Preserve the wall time on devices in other zones.
 function formatForecastDate(value, formatter) {
     if (typeof value !== "string") return "—";
     const date = new Date(value.includes("T") ? value + "Z" : value + "T00:00:00Z");
@@ -97,31 +97,24 @@ function formatValue(value, unit) {
     return Number.isFinite(value) ? Math.round(value) + unit : "—";
 }
 
+function rainAmount(mm) {
+    return Number.isFinite(mm) ? mm.toFixed(1) + " mm" : "—";
+}
+
 function weatherIcon(icon) {
     return `<svg class="icon" aria-hidden="true"><use href="/assets/weather-icons.svg#${icon}"></use></svg>`;
 }
 
 function renderAQI(aqi, pollutants = {}) {
     if (requestedView === "air-quality") renderAirQualityDetail(aqi, pollutants);
-    const marker = document.getElementById("aqi-marker");
     if (!Number.isFinite(aqi) || aqi < 0) {
         setText("aqi-number", "—");
-        setText("aqi-label", "US AQI unavailable");
-        marker.hidden = true;
+        setText("aqi-label", "Local estimate unavailable");
         return;
     }
-    const levels = [
-        [50, "Good"], [100, "Moderate"], [150, "Unhealthy for sensitive groups"],
-        [200, "Unhealthy"], [300, "Very unhealthy"], [500, "Hazardous"]
-    ];
-    const level = levels.findIndex(([limit]) => aqi <= limit);
-    const band = level < 0 ? levels.length - 1 : level;
-    const lower = levels[band - 1]?.[0] ?? 0;
-    const progress = Math.min(1, (aqi - lower) / (levels[band][0] - lower));
-    marker.style.setProperty("--marker", (100 * (band + progress) / levels.length) + "%");
-    marker.hidden = false;
-    setText("aqi-number", String(aqi));
-    setText("aqi-label", "US AQI · " + levels[band][1]);
+    const labels = ["Good", "Fair", "Moderate", "Poor", "Very poor"];
+    setText("aqi-number", aqi + "/5");
+    setText("aqi-label", "OpenWeather · " + labels[aqi - 1]);
 }
 
 function renderHourly(hourly, currentHour, current) {
@@ -133,11 +126,11 @@ function renderHourly(hourly, currentHour, current) {
     }
 
     const entries = [
-        ["Now", current.weather_code, current.temperature_2m, currentHour, hourly.precipitation_probability?.[(hourly.time ?? []).indexOf(currentHour)]],
+        ["Now", current.weather_code, current.temperature_2m, currentHour, hourly.precipitation?.[(hourly.time ?? []).indexOf(currentHour)]],
         ...nextHours.map(index => [
             formatForecastDate(hourly.time[index], forecastHour),
             hourly.weather_code?.[index],
-            hourly.temperature_2m?.[index], hourly.time[index], hourly.precipitation_probability?.[index]
+            hourly.temperature_2m?.[index], hourly.time[index], hourly.precipitation?.[index]
         ])
     ];
     container.replaceChildren();
@@ -149,7 +142,7 @@ function renderHourly(hourly, currentHour, current) {
         const card = document.createElement("a");
         card.href = detailURL(activeLocation, "hour", at);
         card.className = "hour-card";
-        card.setAttribute("aria-label", `${time}: ${condition}, ${formatValue(temperature, "°C")}, precipitation chance ${formatValue(rain, "%")}`);
+        card.setAttribute("aria-label", `${time}: ${condition}, ${formatValue(temperature, "°C")}, hourly precipitation ${rainAmount(rain)}`);
         const height = Number.isFinite(temperature) ? 20 + 75 * (temperature - bottom) / span : 0;
         card.style.setProperty("--bar-height", height + "%");
         card.innerHTML = `
@@ -157,7 +150,7 @@ function renderHourly(hourly, currentHour, current) {
             <div class="hour-icon">${weatherIcon(icon)}</div>
             <h3 class="hour-temp">${formatValue(temperature, "°C")}</h3>
             <div class="hour-plot" aria-hidden="true"><span></span></div>
-            <span class="hour-rain" title="Precipitation chance">${formatValue(rain, "%")}</span>`;
+            <span class="hour-rain" title="Hourly precipitation">${rainAmount(rain)}</span>`;
         container.append(card);
     }
 }
@@ -194,20 +187,19 @@ function renderWeekly(daily, today) {
     });
 }
 
-function renderWeather({ current, hourly = {}, daily = {} }) {
+function renderWeather({ current, elevation, hourly = {}, daily = {} }) {
     if (!current || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(current.time)) {
-        throw new Error("Open-Meteo returned no current forecast");
+        throw new Error("MET Norway returned no current forecast");
     }
 
     const today = current.time.slice(0, 10);
-    const currentHour = current.time.slice(0, 13) + ":00";
+    const currentHour = current.time;
     const hourIndex = hourly.time?.indexOf(currentHour) ?? -1;
     const todayIndex = daily.time?.indexOf(today) ?? -1;
     const [condition, icon] = weatherConditions.get(current.weather_code) ?? ["Unavailable", "cloud"];
 
-    const visibility = hourly.visibility?.[hourIndex];
-    setText("visibility", Number.isFinite(visibility) ? (visibility / 1000).toFixed(1) + " km" : "—");
-    setText("uv", formatValue(hourly.uv_index?.[hourIndex], ""));
+    setText("pressure", formatValue(current.pressure_msl, " hPa"));
+    setText("elevation", formatValue(elevation, " m"));
     document.documentElement.dataset.weather = weatherTheme(current.weather_code, current.is_day);
     if (requestedView && requestedView !== "air-quality") {
         renderForecastDetail(requestedView, selectionTime, { current, hourly, daily, today, hourIndex, todayIndex });
@@ -217,7 +209,7 @@ function renderWeather({ current, hourly = {}, daily = {} }) {
     setText("feels-like", "Feels like " + formatValue(current.apparent_temperature, "°C"));
     setText("humidity", formatValue(current.relative_humidity_2m, "%"));
     setText("wind", formatValue(current.wind_speed_10m, " km/h"));
-    setText("precipitation", formatValue(hourly.precipitation_probability?.[hourIndex], "%"));
+    setText("precipitation", rainAmount(hourly.precipitation?.[hourIndex]));
     setText("sunrise", formatForecastDate(daily.sunrise?.[todayIndex], forecastClock));
     setText("sunset", formatForecastDate(daily.sunset?.[todayIndex], forecastClock));
     document.getElementById("main-weather-icon").innerHTML = weatherIcon(icon);
@@ -226,41 +218,6 @@ function renderWeather({ current, hourly = {}, daily = {} }) {
         renderHourly(hourly, currentHour, current);
         renderWeekly(daily, today);
     }
-}
-
-// Limit the alternate model to roughly 10 km around Srinagar, including GPS selections.
-function srinagarTemperatures({ latitude, longitude }, signal) {
-    const north = (latitude - defaultLocation.latitude) * 111;
-    const east = (longitude - defaultLocation.longitude) * 92;
-    if (Math.hypot(north, east) > 10) return null;
-    return getJSON("https://api.open-meteo.com/v1/forecast", {
-        latitude, longitude, timezone: indiaTimeZone, models: "ecmwf_ifs025",
-        current: "temperature_2m,apparent_temperature",
-        hourly: "temperature_2m",
-        daily: "temperature_2m_max,temperature_2m_min"
-    }, AbortSignal.any([signal, AbortSignal.timeout(4000)])).catch(() => null);
-}
-
-// Keep Best Match for other fields (IFS lacks UV and visibility) and on incomplete runs.
-function applyTemperatures(forecast, model) {
-    if (!model?.current || model.current.time !== forecast.current.time ||
-        !Number.isFinite(model.current.temperature_2m) ||
-        !Number.isFinite(model.current.apparent_temperature)) return false;
-    for (const [period, fields] of [
-        ["hourly", ["temperature_2m"]],
-        ["daily", ["temperature_2m_max", "temperature_2m_min"]]
-    ]) {
-        const data = model[period];
-        const times = forecast[period].time;
-        if (data?.time?.length !== times.length || times.some((t, i) => data.time[i] !== t) ||
-            fields.some(key => data[key]?.length !== times.length || !data[key].every(Number.isFinite))) return false;
-    }
-    forecast.current.temperature_2m = model.current.temperature_2m;
-    forecast.current.apparent_temperature = model.current.apparent_temperature;
-    forecast.hourly.temperature_2m = model.hourly.temperature_2m;
-    forecast.daily.temperature_2m_max = model.daily.temperature_2m_max;
-    forecast.daily.temperature_2m_min = model.daily.temperature_2m_min;
-    return true;
 }
 
 async function refreshWeather(location) {
@@ -275,26 +232,18 @@ async function refreshWeather(location) {
     refreshButton.disabled = true;
     refreshButton.textContent = "Refreshing…";
 
-    const aqi = (!requestedView || requestedView === "air-quality") && getJSON("https://air-quality-api.open-meteo.com/v1/air-quality", {
-        ...coordinates, current: requestedView ? "us_aqi,pm2_5,pm10,nitrogen_dioxide,ozone" : "us_aqi"
+    const aqi = (!requestedView || requestedView === "air-quality") && getJSON("/.netlify/functions/weather", {
+        ...coordinates, air:1
     }, controller.signal).then(data => {
-        if (!controller.signal.aborted) renderAQI(data.current?.us_aqi, data.current);
+        if (!controller.signal.aborted) renderAQI(data.current?.index, data.current);
     }).catch(() => {
         if (!controller.signal.aborted) renderAQI();
     });
 
     try {
-        const temperatures = srinagarTemperatures(coordinates, controller.signal);
-        const forecast = await getJSON("https://api.open-meteo.com/v1/forecast", {
-            ...coordinates, timezone: indiaTimeZone,
-            current: "temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_gusts_10m,is_day,surface_pressure",
-            hourly: "temperature_2m,weather_code,precipitation_probability,visibility,uv_index,wind_speed_10m,relative_humidity_2m",
-            daily: "weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,precipitation_sum,snowfall_sum,wind_speed_10m_max,uv_index_max"
-        }, controller.signal);
+        const forecast = await getJSON("/.netlify/functions/weather", coordinates, controller.signal);
         if (controller.signal.aborted) return;
-        const model = await temperatures;
-        if (controller.signal.aborted) return;
-        const source = applyTemperatures(forecast, model) ? "ECMWF IFS 0.25° temperature" : "Model estimate";
+        const source = "MET Norway";
         renderWeather(forecast);
         refreshButton.textContent = "↻ Refresh";
         setText("model-time", source + " · " + formatForecastDate(forecast.current.time, forecastClock) + " IST");
@@ -336,7 +285,7 @@ function selectLocation(location) {
     setText("condition", "Loading weather…");
     setText("feels-like", "Feels like —");
     setText("aqi-number", "—");
-    setText("aqi-label", "US AQI");
+    setText("aqi-label", "OpenWeather index");
     for (const id of ["main-weather-icon", "hourly-forecast", "weekly-forecast"]) {
         document.getElementById(id).replaceChildren();
     }
@@ -370,6 +319,7 @@ const aliases = {
     "Tamil Nadu": ["TN", "Madras"]
 };
 
+const cities = new Map(destinations.map(place => [slug(place.name), place]));
 const regions = new Map(indiaLocations.map(location => [slug(location.region), location]));
 
 function displayRegion(value) {
@@ -380,6 +330,10 @@ function displayRegion(value) {
 }
 
 function forecastURL(location) {
+    const city = cities.get(slug(location.name));
+    if (city && city.latitude === location.latitude && city.longitude === location.longitude) {
+        return "/weather/" + slug(city.name) + "/";
+    }
     if (regions.get(slug(location.region)) === location) {
         return "/weather/" + slug(location.region) + "/";
     }
@@ -404,7 +358,7 @@ function locationFromURL() {
     if (!route) return null;
 
     const query = new URLSearchParams(window.location.search);
-    if (!query.has("lat")) return regions.get(route[1]) ?? null;
+    if (!query.has("lat")) return cities.get(route[1]) ?? regions.get(route[1]) ?? null;
 
     const name = query.get("name")?.trim().slice(0, 100);
     const latitude = Number(query.get("lat"));
@@ -439,12 +393,12 @@ function labelForResult(title, detail, location) {
 }
 
 function localMatches(query) {
-    return indiaLocations.flatMap(location => {
+    return [...indiaLocations, ...destinations.filter(d => !indiaLocations.some(p => p.name === d.name))].flatMap(location => {
         const { name, region } = location;
         const city = searchKey(name);
         const area = searchKey(region);
         const matches = [];
-        if (area.startsWith(query) || (aliases[region] ?? []).some(alias => searchKey(alias) === query)) {
+        if (!destinations.includes(location) && (area.startsWith(query) || (aliases[region] ?? []).some(alias => searchKey(alias) === query))) {
             matches.push({ title: region, detail: name === region ? "" : "Forecast for " + name, location,
                 rank: area === query ? 0 : 2 });
         }
@@ -467,39 +421,16 @@ function stopSearch() {
     searchRequest?.abort();
 }
 
-async function searchOpenMeteo(name, query, signal) {
-    const data = await getJSON("https://geocoding-api.open-meteo.com/v1/search", {
-        name, countryCode: "IN", count: searchResultLimit, language: "en"
-    }, AbortSignal.any([signal, AbortSignal.timeout(4000)]));
-    return (data.results ?? []).flatMap(result => {
-        if (result.country_code !== "IN" || !result.name || !Number.isFinite(result.latitude)
-            || !Number.isFinite(result.longitude)) return [];
-        const location = {
-            name: plainSpelling(result.name), region: displayRegion(result.admin1 ?? ""),
-            district: plainSpelling(result.admin2 ?? ""),
-            latitude: result.latitude, longitude: result.longitude
-        };
-        return placeMatch(location, Math.min(placeNameRank(query, location), 5));
-    });
-}
-
 async function findPlaces(name, query, presets) {
     const controller = new AbortController();
     searchRequest = controller;
-    const remote = query.length >= 3 ? searchOpenMeteo(name, query, controller.signal).catch(() => null) : [];
     const { matches: indexed, unavailable } = await searchIndexedLocalities(query);
     if (controller.signal.aborted) return;
-    const available = rankedPlaceMatches([...presets, ...indexed]);
-    const canRender = () => !controller.signal.aborted && !searchResults.contains(document.activeElement);
-    if (available.length && canRender()) renderMatches(available.slice(0, searchResultLimit), "");
-
-    const additional = await remote;
-    if (!canRender()) return;
-    const matches = rankedPlaceMatches([...presets, ...indexed, ...(additional ?? [])]);
+    const matches = rankedPlaceMatches([...presets, ...indexed]);
     const message = matches.length > searchResultLimit
         ? "Add a district or state to narrow your search."
-        : matches.length ? "" : additional && !unavailable ? "No matching places in India." : "More places are temporarily unavailable.";
-    renderMatches(matches.slice(0, searchResultLimit), message);
+        : matches.length ? "" : !unavailable ? "No matching places in India." : "More places are temporarily unavailable.";
+    if (!searchResults.contains(document.activeElement)) renderMatches(matches.slice(0, searchResultLimit), message);
 }
 
 function suggest() {
@@ -640,6 +571,13 @@ function startForecast() {
     if (requestedLocation) {
         if (window.location.pathname !== "/") {
             document.title = locationLabel(requestedLocation) + " Weather | WeatherNest";
+            if (window.location.search || requestedView) {
+                document.querySelector("#city-notes")?.remove();
+                const robots = document.createElement("meta");
+                robots.name = "robots";
+                robots.content = "noindex,follow";
+                document.head.append(robots);
+            }
             document.querySelector('link[rel="canonical"]').href =
                 new URL(detailURL(requestedLocation, requestedView, selectionTime), "https://weathernest.live").href;
         }

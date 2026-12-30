@@ -16,12 +16,20 @@
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/dashboard.css">
     <script defer src="/js/locations.js"></script>
+    <script defer src="/js/destinations.js"></script>
     <script defer src="/js/locality-search.js"></script>
     <script defer src="/js/script.js"></script>
     <script defer src="/js/forecast-detail.js"></script>
     <script defer src="/js/dashboard.js"></script>
     <script defer src="/js/journal.js"></script>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5017917416419631" crossorigin="anonymous"></script>
+    <meta property="og:title" content="WeatherNest | India Weather Forecast">
+    <meta property="og:description" content="Local forecasts, air quality, and practical weather guides for India.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://weathernest.live/">
+    <meta property="og:image" content="https://weathernest.live/assets/favicon/android-chrome-512x512.png">
+    <meta name="twitter:card" content="summary">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "url": "https://weathernest.live/", "publisher": {"@type": "Organization", "name": "WeatherNest", "url": "https://weathernest.live/"}, "name": "WeatherNest"}</script>
 </head>
 <body class="weather-home">
     <header class="site-header">
@@ -75,7 +83,7 @@
                         <p id="current-region" class="location-region">Jammu and Kashmir</p>
                     </div>
                     <div class="refresh-area">
-                        <span id="model-time">Open-Meteo model</span>
+                        <span id="model-time">MET Norway model</span>
                         <button id="weather-updated" type="button" aria-label="Refresh weather">↻ Refresh</button>
                     </div>
                 </div>
@@ -92,10 +100,10 @@
                     </div>
                     <div class="glance">
                         <a data-view="current" class="glance-item">
-                            <span>Today’s high / low</span><strong id="today-range">—</strong>
+                            <span>Remaining high / low</span><strong id="today-range">—</strong>
                         </a>
                         <a data-view="precipitation" class="glance-item">
-                            <span>Precipitation chance</span><strong id="precipitation">—</strong>
+                            <span>Next hour</span><strong id="precipitation">—</strong>
                         </a>
                         <a data-view="wind" class="glance-item">
                             <span>Wind</span><strong id="wind">—</strong>
@@ -118,7 +126,7 @@
                         <h2>Next 12 hours</h2>
                         <a data-view="hourly">Full hourly forecast <span class="link-arrow" aria-hidden="true"></span></a>
                     </div>
-                    <div class="hourly-scroll" id="hourly-forecast" tabindex="0" aria-label="Hourly temperatures and precipitation chances"></div>
+                    <div class="hourly-scroll" id="hourly-forecast" tabindex="0" aria-label="Hourly temperatures and precipitation"></div>
                 </section>
                 <section class="forecast-surface" id="weekly">
                     <div class="section-heading">
@@ -135,8 +143,8 @@
                     <article class="reading-card air-card">
                         <h3><a data-view="air-quality">Air quality <span class="link-arrow" aria-hidden="true"></span></a></h3>
                         <p id="aqi-number" class="reading-value">—</p>
-                        <p id="aqi-label" class="reading-caption">US AQI</p>
-                        <div aria-hidden="true" class="aqi-scale"><span id="aqi-marker" hidden></span></div>
+                        <p id="aqi-label" class="reading-caption">OpenWeather</p>
+                        <a href="https://airquality.cpcb.gov.in/AQI_India/">Check India’s CPCB dashboard</a>
                     </article>
                     <article class="reading-card daylight-card">
                         <h3><a data-view="daylight">Daylight <span class="link-arrow" aria-hidden="true"></span></a></h3>
@@ -150,8 +158,8 @@
                         <h3>More readings</h3>
                         <dl class="measurements">
                             <div><dt><a data-view="humidity">Humidity</a></dt><dd id="humidity">—</dd></div>
-                            <div><dt><a data-view="current">Visibility</a></dt><dd id="visibility">—</dd></div>
-                            <div><dt><a data-view="daylight">UV index</a></dt><dd id="uv">—</dd></div>
+                            <div><dt><a data-view="current">Sea-level pressure</a></dt><dd id="pressure">—</dd></div>
+                            <div><dt>Grid elevation</dt><dd id="elevation">—</dd></div>
                         </dl>
                     </article>
                 </div>
@@ -172,6 +180,11 @@
                     </article>
                     <div class="story-list" id="featured-stories"></div>
                 </div>
+            </section>
+
+            <section class="city-guide">
+                <h2>City weather guides</h2>
+                <nav aria-label="City weather guides"><a href="/weather/srinagar/">Srinagar</a><a href="/weather/gulmarg/">Gulmarg</a><a href="/weather/pahalgam/">Pahalgam</a><a href="/weather/new-delhi/">New Delhi</a><a href="/weather/mumbai/">Mumbai</a><a href="/weather/chennai/">Chennai</a><a href="/weather/bengaluru/">Bengaluru</a><a href="/weather/kolkata/">Kolkata</a></nav>
             </section>
 
             <section class="newsletter" aria-labelledby="newsletter-title">
@@ -201,11 +214,11 @@
                 </div>
                 <nav aria-label="Explore WeatherNest"><h2>Explore</h2><a href="/">Local forecast</a><a data-view="air-quality">Air quality</a><a href="/guides/">Weather journal</a><a href="/tools/">Tools</a></nav>
                 <nav aria-label="About WeatherNest"><h2>WeatherNest</h2><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/data-sources/">Data sources</a><a href="/disclaimer/">Disclaimer</a></nav>
-                <nav aria-label="Policies"><h2>Policies</h2><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
+                <nav aria-label="Policies"><h2>Policies</h2><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/editorial/">Editorial policy</a><a href="/privacy/#advertising">Privacy choices</a></nav>
             </div>
             <div class="footer-meta">
-                <p>Forecasts by <a href="https://open-meteo.com/">Open-Meteo</a> · Location sources listed on <a href="/data-sources/">Data sources</a></p>
-                <p>Created by Rizwan Bhat · <a href="https://www.instagram.com/rizwan_bhat17">Instagram</a> · <a href="https://t.me/Rizwan_bhat">Telegram</a></p>
+                <p>Forecasts by <a href="https://www.met.no/en">MET Norway</a> · Air quality by <a href="https://openweathermap.org/">OpenWeather</a> · Location sources listed on <a href="/data-sources/">Data sources</a></p>
+                <p>Published by WeatherNest · <a href="https://www.instagram.com/rizwan_bhat17">Instagram</a> · <a href="https://t.me/Rizwan_bhat">Telegram</a></p>
             </div>
         </div>
     </footer>
