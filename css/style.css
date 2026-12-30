@@ -301,3 +301,16 @@ nav a[aria-current="page"] { color: var(--accent); }
 .stats div { position: relative; }
 .stats a::after { position: absolute; inset: 0; content: ""; }
 .stats div:hover dt { text-decoration: underline; }
+
+.weather-update {
+    margin: 1.25rem 0;
+    padding: 1rem 1.2rem;
+    border: 1px solid currentColor;
+    border-radius: 16px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+.weather-update p { margin: .45rem 0; }
+.weather-update summary { cursor: pointer; font-weight: 600; }
+.weather-update ul { padding-left: 1.25rem; max-height: 18rem; overflow: auto; }
+.weather-update small { display: block; margin-top: .5rem; }

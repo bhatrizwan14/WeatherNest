@@ -84,7 +84,7 @@ function renderStories(theme, time) {
     const list = document.getElementById("featured-stories");
     const selection = stories[theme] ?? stories.cloud;
     const hour = Number(time.slice(11, 13));
-    const rotation = Math.floor(hour / 6) % selection.length;
+    const rotation = Math.floor(hour / 2) % selection.length;
     const currentSet = selection.map((_, i) => selection[(rotation + i) % selection.length]);
     const key = theme + ":" + rotation;
     if (list.dataset.selection === key) return;

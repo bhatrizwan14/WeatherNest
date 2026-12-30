@@ -228,6 +228,41 @@ function renderWeather({ current, hourly = {}, daily = {} }) {
     }
 }
 
+// Limit the alternate model to roughly 10 km around Srinagar, including GPS selections.
+function srinagarTemperatures({ latitude, longitude }, signal) {
+    const north = (latitude - defaultLocation.latitude) * 111;
+    const east = (longitude - defaultLocation.longitude) * 92;
+    if (Math.hypot(north, east) > 10) return null;
+    return getJSON("https://api.open-meteo.com/v1/forecast", {
+        latitude, longitude, timezone: indiaTimeZone, models: "ecmwf_ifs025",
+        current: "temperature_2m,apparent_temperature",
+        hourly: "temperature_2m",
+        daily: "temperature_2m_max,temperature_2m_min"
+    }, AbortSignal.any([signal, AbortSignal.timeout(4000)])).catch(() => null);
+}
+
+// Keep Best Match for other fields (IFS lacks UV and visibility) and on incomplete runs.
+function applyTemperatures(forecast, model) {
+    if (!model?.current || model.current.time !== forecast.current.time ||
+        !Number.isFinite(model.current.temperature_2m) ||
+        !Number.isFinite(model.current.apparent_temperature)) return false;
+    for (const [period, fields] of [
+        ["hourly", ["temperature_2m"]],
+        ["daily", ["temperature_2m_max", "temperature_2m_min"]]
+    ]) {
+        const data = model[period];
+        const times = forecast[period].time;
+        if (data?.time?.length !== times.length || times.some((t, i) => data.time[i] !== t) ||
+            fields.some(key => data[key]?.length !== times.length || !data[key].every(Number.isFinite))) return false;
+    }
+    forecast.current.temperature_2m = model.current.temperature_2m;
+    forecast.current.apparent_temperature = model.current.apparent_temperature;
+    forecast.hourly.temperature_2m = model.hourly.temperature_2m;
+    forecast.daily.temperature_2m_max = model.daily.temperature_2m_max;
+    forecast.daily.temperature_2m_min = model.daily.temperature_2m_min;
+    return true;
+}
+
 async function refreshWeather(location) {
     lastForecastAttempt = Date.now();
     weatherRequest?.abort();
@@ -249,6 +284,7 @@ async function refreshWeather(location) {
     });
 
     try {
+        const temperatures = srinagarTemperatures(coordinates, controller.signal);
         const forecast = await getJSON("https://api.open-meteo.com/v1/forecast", {
             ...coordinates, timezone: indiaTimeZone,
             current: "temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_gusts_10m,is_day,surface_pressure",
@@ -256,9 +292,12 @@ async function refreshWeather(location) {
             daily: "weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,precipitation_sum,snowfall_sum,wind_speed_10m_max,uv_index_max"
         }, controller.signal);
         if (controller.signal.aborted) return;
+        const model = await temperatures;
+        if (controller.signal.aborted) return;
+        const source = applyTemperatures(forecast, model) ? "ECMWF IFS 0.25° temperature" : "Model estimate";
         renderWeather(forecast);
         refreshButton.textContent = "↻ Refresh";
-        setText("model-time", "Model estimate · " + formatForecastDate(forecast.current.time, forecastClock) + " IST");
+        setText("model-time", source + " · " + formatForecastDate(forecast.current.time, forecastClock) + " IST");
         weatherStatus.textContent = "";
     } catch {
         if (controller.signal.aborted) return;
@@ -278,6 +317,11 @@ async function refreshWeather(location) {
 
 function selectLocation(location) {
     activeLocation = location;
+    try {
+        sessionStorage.setItem("journalPlace", JSON.stringify({
+            name: locationLabel(location), latitude: location.latitude, longitude: location.longitude
+        }));
+    } catch { /* Guides can still show the national outlook without storage. */ }
     setText("current-location", location.name);
     const area = [...new Set([location.district, location.region])]
         .filter(value => value && value !== location.name).join(", ") || "India";
@@ -365,6 +409,7 @@ function locationFromURL() {
     const name = query.get("name")?.trim().slice(0, 100);
     const latitude = Number(query.get("lat"));
     const longitude = Number(query.get("lon"));
+    if (query.get("source") === "postal" && !plausiblePostalPoint(displayRegion(query.get("region") || ""), latitude, longitude)) return null;
     if (!name || slug(name) !== route[1] || !query.get("lat") || !query.get("lon")
         || !Number.isFinite(latitude) || latitude < -90 || latitude > 90
         || !Number.isFinite(longitude) || longitude < -180 || longitude > 180) return null;

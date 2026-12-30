@@ -10,6 +10,9 @@
     <link rel="icon" href="/assets/favicon/weathernest.ico">
     <link rel="stylesheet" href="/css/style.css">
 
+    <script defer src="/js/locations.js"></script>
+    <script defer src="/js/journal.js"></script>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5017917416419631" crossorigin="anonymous"></script>
 </head>
 <body>
 <header class="masthead">
@@ -21,6 +24,7 @@
 <main class="wrap content-page">
     <h1>Why two weather sites can disagree on temperature</h1>
     <p class="page-intro">Check the kind of reading, its timestamp and the forecast location before comparing temperatures.</p>
+    <section class="weather-update" hidden aria-label="Weather update"></section>
     <article class="panel reading-page"><h2>Look for an observation or a model estimate</h2><p>An airport report tells you what a station measured at the airport at a stated time. A model estimates temperature for an area around the requested point. WeatherNest displays the latter, even when a forecast is requested for a neighbourhood.</p><h2>Compare the same hour and place</h2><p>A station can sit outside the city or at a different elevation. Overnight, cold air can settle in low-lying areas. In winter fog, models can also disagree sharply about how much the ground cools. Comparing a late-evening observation with an early-morning model value adds another source of difference.</p><h2>Check the number you’re reading</h2><p>Use the main temperature when comparing services. A feels-like value includes other conditions like wind and humidity. Where a measured reading matters, look for a nearby official station and confirm its observation time.</p><p class="reading-source"><a href="https://aviationweather.gov/data/api/">Aviation Weather Center observation data</a></p></article><p class="back-link"><a href="/guides/">Back to all guides</a></p>
 </main>
 <footer class="wrap footer">
