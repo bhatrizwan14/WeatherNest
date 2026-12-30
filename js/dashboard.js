@@ -71,7 +71,7 @@ function buildForecastBrief(current, daily, index, condition) {
     return {
         lead,
         summary: [`The latest model estimate is ${formatValue(current.temperature_2m, "°C")}, with ${condition.toLowerCase()} conditions.`, range, signal].filter(Boolean).join(" "),
-        time: "Forecast snapshot · " + formatForecastDate(current.time, forecastClock) + " IST"
+        time: "MET Norway · Model estimate · " + formatForecastDate(current.estimateTime || current.time, forecastClock) + " IST"
     };
 }
 

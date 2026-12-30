@@ -180,7 +180,7 @@ function renderForecastDetail(view, at, { current, hourly, daily, today, hourInd
             showReadings(dayLabel + " · Times are in IST.", daylight);
             break;
         default: {
-            showReadings("Modeled conditions at " + formatForecastDate(current.time, forecastClock) + " IST.", [
+            showReadings("Modeled conditions at " + formatForecastDate(current.estimateTime || current.time, forecastClock) + " IST.", [
                 ["Conditions", conditionAt(current.weather_code)],
                 ["Temperature", formatValue(current.temperature_2m, "°C")],
                 ["Feels like", formatValue(current.apparent_temperature, "°C")],

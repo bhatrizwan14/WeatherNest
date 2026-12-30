@@ -77,3 +77,14 @@ test("OpenWeather fractions are converted to percentages, outages leave MET avai
     ok=false;
     assert.equal((await (await handler(req)).json()).current.precipitation,0.4);
 });
+
+test("quarter-hour values preserve hourly precipitation and skip gaps",()=>{
+    const data = structuredClone(sample);
+    data.properties.timeseries[1].data.instant.details.air_temperature = 6;
+    const current = normalize(data,34,75,now).current;
+    assert.equal(current.estimateTime,"2026-12-30T14:45");
+    assert.equal(current.temperature_2m,3);
+    assert.equal(current.precipitation,0.4);
+    data.properties.timeseries.splice(1,1);
+    assert.equal(normalize(data,34,75,now).current.estimateTime,undefined);
+});

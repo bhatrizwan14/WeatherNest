@@ -85,7 +85,7 @@
         const row = await load({latitude, longitude});
         const {current, hourly} = row;
         const index = hourly.time.indexOf(current.time);
-        const point = {...place, temp:current.temperature_2m, time:current.time,
+        const point = {...place, temp:current.temperature_2m, time:current.estimateTime || current.time,
             wet:current.precipitation > 0, later:hourly.temperature_2m[index+3],
             laterTime:hourly.time[index+3], detail:topicReading(row)};
         const topic = location.pathname.split("/")[2];

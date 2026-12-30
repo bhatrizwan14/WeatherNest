@@ -50,6 +50,19 @@ export function normalize(data, lat, lon, now = Date.now()) {
             wind_speed_10m_max:Math.max(...rows.map(p => p.wind_speed_10m))};
     });
     const start = points.findIndex(p => p.time === current.time);
+    // Keep the hourly anchor for precipitation totals, icons and detail links.
+    const next = points[start + 1];
+    const anchor = Date.parse(current.time + "+05:30");
+    const quarter = Math.floor(now / (hour / 4)) * (hour / 4);
+    if (next && quarter > anchor && Date.parse(next.time + "+05:30") === anchor + hour) {
+        const fraction = (quarter - anchor) / hour;
+        for (const field of ["temperature_2m", "relative_humidity_2m", "wind_speed_10m", "pressure_msl"]) {
+            if (Number.isFinite(current[field]) && Number.isFinite(next[field])) {
+                current[field] += (next[field] - current[field]) * fraction;
+            }
+        }
+        current.estimateTime = ist(quarter);
+    }
     const six = points.slice(start, start + 6);
     if (!Number.isFinite(current.sixHourAmount) && six.length === 6 &&
         six.every((p,i) => Number.isFinite(p.precipitation) &&
@@ -94,7 +107,7 @@ async function summary(group) {
     const start = group*6;
     const rows = await Promise.allSettled(presets.slice(start,start+6).map(async ([lat,lon], offset) => {
         const { current } = await load(lat,lon,false);
-        return { i:start+offset, time:current.time, temp:current.temperature_2m, wet:current.precipitation>0 };
+        return { i:start+offset, time:current.estimateTime || current.time, temp:current.temperature_2m, wet:current.precipitation>0 };
     }));
     return rows.filter(r => r.status === "fulfilled").map(r => r.value);
 }
@@ -132,10 +145,12 @@ export default async function handler(request) {
         const air = q.get("air")==="1";
         const [data,chance] = await Promise.all([load(lat,lon,air), air ? null : optionalChance(lat,lon)]);
         if (chance) data.current.openWeatherChance = chance;
+        const ttl = 900 - Math.floor(Date.now()/1000) % 900;
+        const manual = q.get("refresh") === "1";
         return Response.json(data,{headers:{
-            "Cache-Control":"public, max-age=300",
-            "Netlify-CDN-Cache-Control":"public, durable, s-maxage=1800, stale-while-revalidate=120",
-            "Netlify-Vary":"query=latitude|longitude|air"
+            "Cache-Control":"no-cache",
+            "Netlify-CDN-Cache-Control":manual ? "no-store" : "public, durable, s-maxage=" + ttl,
+            "Netlify-Vary":"query=latitude|longitude|air|refresh"
         }});
     } catch {
         return Response.json({error:"Reading unavailable"},{status:503});

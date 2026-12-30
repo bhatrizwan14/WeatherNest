@@ -29,7 +29,9 @@ let activeLocation = defaultLocation;
 let weatherRequest;
 let searchRequest;
 let searchTimer;
+const quarterHour = 15 * 60 * 1000;
 let lastForecastAttempt = 0;
+let forecastTimer;
 const requestedView = window.location.pathname.match(/^\/weather\/[^/]+\/([^/]+)\/?$/)?.[1];
 const selectionTime = new URLSearchParams(window.location.search).get("at");
 
@@ -238,13 +240,15 @@ function renderWeather({ current, elevation, hourly = {}, daily = {} }) {
     }
 }
 
-async function refreshWeather(location) {
-    lastForecastAttempt = Date.now();
+async function refreshWeather(location, manual = false) {
+    clearTimeout(forecastTimer);
+    lastForecastAttempt = Math.floor(Date.now() / quarterHour) * quarterHour;
     weatherRequest?.abort();
     // Keep the controller so a new selection can cancel both data requests.
     const controller = new AbortController();
     weatherRequest = controller;
     const coordinates = { latitude: location.latitude, longitude: location.longitude };
+    if (manual) coordinates.refresh = 1;
     const place = locationLabel(location);
     weatherStatus.textContent = `Loading weather for ${place}…`;
     refreshButton.disabled = true;
@@ -261,10 +265,12 @@ async function refreshWeather(location) {
     try {
         const forecast = await getJSON("/.netlify/functions/weather", coordinates, controller.signal);
         if (controller.signal.aborted) return;
-        const source = "MET Norway";
+        const {time, estimateTime} = forecast.current;
         renderWeather(forecast);
         refreshButton.textContent = "↻ Refresh";
-        setText("model-time", source + " · " + formatForecastDate(forecast.current.time, forecastClock) + " IST");
+        const label = estimateTime ? "Estimate" : "Forecast";
+        setText("model-time", label + " " + formatForecastDate(estimateTime || time, forecastClock) +
+            " · Checked " + indiaClock.format(new Date()) + " IST");
         weatherStatus.textContent = "";
     } catch {
         if (controller.signal.aborted) return;
@@ -277,7 +283,11 @@ async function refreshWeather(location) {
         weatherStatus.textContent = `Couldn’t update the forecast for ${place}. Try refreshing.`;
         refreshButton.textContent = "↻ Refresh weather";
     } finally {
-        if (!controller.signal.aborted) refreshButton.disabled = false;
+        if (!controller.signal.aborted) {
+            refreshButton.disabled = false;
+            forecastTimer = setTimeout(refreshWhenVisible,
+                Math.max(1, lastForecastAttempt + quarterHour - Date.now()));
+        }
     }
     await aqi;
 }
@@ -577,7 +587,7 @@ document.addEventListener("click", event => {
 
 updateTime();
 setInterval(updateTime, 1000);
-refreshButton.addEventListener("click", () => refreshWeather(activeLocation));
+refreshButton.addEventListener("click", () => refreshWeather(activeLocation, true));
 function refreshWhenVisible() {
     if (!document.hidden && !refreshButton.disabled && Date.now() - lastForecastAttempt >= 15 * 60 * 1000) {
         refreshWeather(activeLocation);
@@ -604,7 +614,7 @@ function startForecast() {
             return;
         }
         selectLocation(requestedLocation);
-        setInterval(refreshWhenVisible, 60000);
+        window.addEventListener("pageshow", refreshWhenVisible);
         document.addEventListener("visibilitychange", refreshWhenVisible);
     } else {
         setText("current-location", "Forecast location unavailable");
