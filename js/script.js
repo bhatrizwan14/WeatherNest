@@ -515,7 +515,16 @@ async function openLocalForecast({ coords }, controller) {
     }
 }
 
+const locationDialog = document.getElementById("location-permission");
 locateButton.addEventListener("click", () => {
+    locationDialog.returnValue = "";
+    locationDialog.showModal();
+});
+locationDialog.addEventListener("close", () => {
+    if (locationDialog.returnValue !== "allow") {
+        if (locationDialog.returnValue === "cancel") cityQuery.focus();
+        return;
+    }
     if (!navigator.geolocation || !window.isSecureContext) {
         locationStatus.textContent = "Location access is unavailable here. Search for your city instead.";
         return;

@@ -45,6 +45,15 @@
         </div>
     </header>
 
+    <dialog id="location-permission" aria-labelledby="location-heading">
+        <h2 id="location-heading">Use your approximate location?</h2>
+        <p>WeatherNest rounds your coordinates to two decimal places. BigDataCloud looks up the place name. Netlify and our weather providers use the location for your forecast.</p>
+        <p>Your place can appear in the page address and this tab’s storage. You can search by town instead. <a href="/privacy/#location">Location privacy</a></p>
+        <form method="dialog">
+            <button value="cancel" autofocus>Search instead</button>
+            <button value="allow">Use location</button>
+        </form>
+    </dialog>
     <main>
         <div class="weather-stage" id="today">
             <div class="wrap stage-inner">
