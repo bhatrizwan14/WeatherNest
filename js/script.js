@@ -104,17 +104,36 @@ function rainAmount(mm) {
     return mm > 0 && mm < 0.1 ? "<0.1 mm" : mm.toFixed(1) + " mm";
 }
 
-function precipitationReading(current) {
-    for (const [period, percent] of [["6h", current.sixHourChance], ["1h", current.hourChance]]) {
-        if (Number.isFinite(percent) && percent >= 0 && percent <= 100)
-            return [period + " chance", Math.round(percent) + "%", "MET Norway"];
-    }
+function chanceText(percent) {
+    if (!Number.isFinite(percent) || percent < 0 || percent > 100) return null;
+    if (percent > 0 && percent < 1) return "<1%";
+    return Math.round(percent) + "%";
+}
+
+function hourlyRain(percent, mm) {
+    return chanceText(percent) ?? (mm === 0 ? "Dry" : rainAmount(mm));
+}
+
+function precipitationReading(current, hourly) {
     const chance = current.openWeatherChance;
-    if (chance && Date.parse(chance.end + "+05:30") > Date.now())
-        return ["3h chance", chance.percent + "%", "OpenWeather · period ending " + chance.end.slice(11) + " IST"];
-    if (Number.isFinite(current.sixHourAmount))
-        return ["6h precip.", rainAmount(current.sixHourAmount), "MET Norway"];
-    return ["1h precip.", rainAmount(current.precipitation), "MET Norway"];
+    const open = chance && Date.parse(chance.end + "+05:30") > Date.now();
+    for (const [period, percent] of [
+        [1, current.hourChance], [3, open ? chance.percent : null],
+        [6, current.sixHourChance], [12, current.twelveHourChance]
+    ]) {
+        const value = chanceText(percent);
+        if (value) return [period + "h chance", value, period === 3
+            ? "OpenWeather · period ending " + chance.end.slice(11) + " IST" : "MET Norway"];
+    }
+    // A depth is not a probability. Show the next wet forecast hour when it is dry now.
+    if (current.precipitation === 0 && hourly) {
+        const start = hourly.time.indexOf(current.time);
+        if (start >= 0) {
+            const next = hourly.precipitation?.slice(start + 1, start + 12).findIndex(mm => mm > 0);
+            if (next >= 0) return ["Precip. at", hourly.time[start + 1 + next].slice(11) + " IST", "Next wet forecast hour"];
+        }
+    }
+    return ["1h precip.", hourlyRain(null, current.precipitation), "MET Norway · Chance unavailable"];
 }
 
 function weatherIcon(icon) {
@@ -158,7 +177,10 @@ function renderHourly(hourly, currentHour, current) {
         const card = document.createElement("a");
         card.href = detailURL(activeLocation, "hour", at);
         card.className = "hour-card";
-        card.setAttribute("aria-label", `${time}: ${condition}, ${formatValue(temperature, "°C")}, hourly precipitation ${rainAmount(rain)}`);
+        const percent = hourly.hourChance?.[hourly.time.indexOf(at)];
+        const rainLabel = chanceText(percent) ? "Precipitation chance" : "Hourly precipitation";
+        const display = hourlyRain(percent, rain);
+        card.setAttribute("aria-label", `${time}: ${condition}, ${formatValue(temperature, "°C")}, ${rainLabel} ${display}`);
         const height = Number.isFinite(temperature) ? 20 + 75 * (temperature - bottom) / span : 0;
         card.style.setProperty("--bar-height", height + "%");
         card.innerHTML = `
@@ -166,7 +188,8 @@ function renderHourly(hourly, currentHour, current) {
             <div class="hour-icon">${weatherIcon(icon)}</div>
             <h3 class="hour-temp">${formatValue(temperature, "°C")}</h3>
             <div class="hour-plot" aria-hidden="true"><span></span></div>
-            <span class="hour-rain" title="Hourly precipitation">${rainAmount(rain)}</span>`;
+            <span class="hour-rain" title="${rainLabel}"></span>`;
+        card.querySelector(".hour-rain").textContent = display;
         container.append(card);
     }
 }
@@ -225,7 +248,7 @@ function renderWeather({ current, elevation, hourly = {}, daily = {} }) {
     setText("feels-like", "Feels like " + formatValue(current.apparent_temperature, "°C"));
     setText("humidity", formatValue(current.relative_humidity_2m, "%"));
     setText("wind", formatValue(current.wind_speed_10m, " km/h"));
-    const [label, value, source] = precipitationReading(current);
+    const [label, value, source] = precipitationReading(current, hourly);
     const reading = document.getElementById("precipitation");
     reading.previousElementSibling.textContent = label;
     reading.textContent = value;

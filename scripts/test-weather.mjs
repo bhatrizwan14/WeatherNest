@@ -88,3 +88,16 @@ test("quarter-hour values preserve hourly precipitation and skip gaps",()=>{
     data.properties.timeseries.splice(1,1);
     assert.equal(normalize(data,34,75,now).current.estimateTime,undefined);
 });
+
+test("preserve zero hourly chance separately from longer forecasts", () => {
+    const input = structuredClone(sample);
+    const first = input.properties.timeseries[0].data;
+    first.next_1_hours.details.probability_of_precipitation = 0;
+    first.next_6_hours = {details:{probability_of_precipitation:45}};
+    first.next_12_hours = {details:{probability_of_precipitation:70}};
+    const {current, hourly} = normalize(input,34,75,now);
+    assert.equal(current.hourChance,0);
+    assert.equal(current.sixHourChance,45);
+    assert.equal(current.twelveHourChance,70);
+    assert.deepEqual(hourly.hourChance.slice(0,2),[0,null]);
+});

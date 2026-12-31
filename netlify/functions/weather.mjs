@@ -32,6 +32,7 @@ export function normalize(data, lat, lon, now = Date.now()) {
             relative_humidity_2m: d.relative_humidity, wind_speed_10m: d.wind_speed * 3.6,
             wind_gusts_10m: d.wind_speed_of_gust * 3.6, pressure_msl: d.air_pressure_at_sea_level,
             sixHourAmount: data.next_6_hours?.details?.precipitation_amount ?? null,
+            twelveHourChance: data.next_12_hours?.details?.probability_of_precipitation ?? null,
             sixHourChance: data.next_6_hours?.details?.probability_of_precipitation ?? null,
             hourChance: data.next_1_hours?.details?.probability_of_precipitation ?? null,
             precipitation: data.next_1_hours?.details?.precipitation_amount ?? null,

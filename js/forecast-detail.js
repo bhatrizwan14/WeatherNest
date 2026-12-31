@@ -139,6 +139,7 @@ function renderForecastDetail(view, at, { current, hourly, daily, today, hourInd
             showReadings(formatForecastDate(time, forecastDay) + ", " + formatForecastDate(time, forecastClock) + " IST", [
                 ["Conditions", conditionAt(hourly.weather_code?.[targetHour])],
                 ["Temperature", formatValue(hourly.temperature_2m?.[targetHour], "°C")],
+                ["Hourly chance", chanceText(hourly.hourChance?.[targetHour]) ?? "Unavailable"],
                 ["Precipitation", rainAmount(hourly.precipitation?.[targetHour])],
                 ["Humidity", formatValue(hourly.relative_humidity_2m?.[targetHour], "%")],
                 ["Wind speed", formatValue(hourly.wind_speed_10m?.[targetHour], " km/h")],
@@ -170,7 +171,7 @@ function renderForecastDetail(view, at, { current, hourly, daily, today, hourInd
         case "precipitation":
             const [label, value, source] = precipitationReading(current);
             showReadings("Amounts include rain and the water equivalent of snow. A dry hour can be followed by rain. MET Norway periods start at " + current.time.slice(11) + " IST.", [
-                ...(label.includes("chance") ? [[label + " · " + source, value]] : []),
+                label.includes("chance") ? [label + " · " + source, value] : ["Precipitation chance", "Unavailable"],
                 ["One hour", rainAmount(current.precipitation)],
                 ["Six hours", rainAmount(current.sixHourAmount)],
                 ["Conditions", conditionAt(current.weather_code)]
