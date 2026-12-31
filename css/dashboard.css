@@ -129,7 +129,13 @@
 .footer-brand p { max-width: 24ch; margin-top: 10px; }
 .footer-grid nav { display: flex; flex-direction: column; gap: 8px; }
 .footer-grid nav h2 { font-size: 1rem; color: #f5faf7; margin-bottom: 3px; }
-.footer-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; border-top: 1px solid #88a99e50; margin-top: 24px; padding-top: 16px; font-size: .83rem; }
+.footer-meta { display: grid; gap: 20px; border-top: 1px solid #88a99e50; margin-top: 34px; padding-top: 26px; font-size: .875rem; line-height: 1.75; text-align: center; }
+.footer-social { display: flex; justify-content: center; align-items: center; gap: 8px 22px; flex-wrap: wrap; }
+.footer-social a { padding-block: 6px; text-decoration: underline; text-underline-offset: 4px; }
+.site-footer .copyright { color: #acc6c2; margin-top: 0; }
+@media (max-width: 540px) {
+    .footer-social span { flex-basis: 100%; }
+}
 .weather-home .forecast-detail { background: #fff; border-color: var(--line); margin-block: 25px 40px; padding: clamp(16px, 4vw, 32px); }
 .weather-home:has(#forecast-detail:not([hidden])) .hero-overview { display: none; }
 .weather-home:has(#forecast-detail:not([hidden])) .stage-inner { min-height: 0; }
